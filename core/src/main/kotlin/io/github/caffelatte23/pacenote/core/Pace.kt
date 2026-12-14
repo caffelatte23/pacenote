@@ -91,6 +91,12 @@ private fun LateTolerance.status(
     }
 }
 
+fun Routine.isActiveOn(
+    date: LocalDate,
+    pauses: List<Pause>,
+): Boolean =
+    archivedAt == null && deletedAt == null && date >= createdAt.toLocalDate() && pauses.none { it.covers(id, date) }
+
 private fun Pause.covers(
     id: UuidV7,
     date: LocalDate,

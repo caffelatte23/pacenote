@@ -1,0 +1,209 @@
+﻿package io.github.caffelatte23.pacenote
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.caffelatte23.pacenote.core.Pace
+import io.github.caffelatte23.pacenote.core.PaceStatus
+import io.github.caffelatte23.pacenote.core.Period
+import io.github.caffelatte23.pacenote.core.WeekStart
+import io.github.caffelatte23.pacenote.core.summary
+import io.github.caffelatte23.pacenote.theme.LocalPacenoteColors
+import io.github.caffelatte23.pacenote.theme.PacenoteFonts
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
+
+private object RingAngles {
+    const val FULL_CIRCLE = 360f
+    const val TOP_ANGLE = -90f
+}
+
+@androidx.compose.runtime.Composable
+internal fun Heading(title: Int) {
+    Label(stringResource(title), Modifier.padding(top = 8.dp), size = 18)
+}
+
+@androidx.compose.runtime.Composable
+internal fun Label(
+    text: String,
+    modifier: Modifier = Modifier,
+    size: Int = 14,
+    color: Color = LocalPacenoteColors.current.ink,
+) {
+    BasicText(
+        text,
+        modifier,
+        style = TextStyle(color, size.sp, FontWeight.Bold, fontFamily = PacenoteFonts.zenMaruGothic),
+    )
+}
+
+private fun Period.remaining(today: LocalDate) =
+    ChronoUnit.DAYS.between(today, rangeContaining(today, WeekStart.MONDAY).endInclusive) + 1
+
+@androidx.compose.runtime.Composable
+internal fun Ring(
+    period: Period,
+    paces: List<Pace>,
+    today: LocalDate,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LocalPacenoteColors.current
+    val week = period == Period.WEEK
+    val summary = paces.summary(period)
+    val total = paces.filter { it.target.period == period }.sumOf { it.adjustedTarget }
+    Row(
+        modifier
+            .semantics(mergeDescendants = true) {},
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Canvas(Modifier.size(60.dp)) {
+            val stroke = Stroke(8.dp.toPx(), cap = StrokeCap.Round)
+            drawCircle(colors.track, style = stroke)
+            drawArc(
+                if (week) colors.ringWeek else colors.ringMonth,
+                RingAngles.TOP_ANGLE,
+                RingAngles.FULL_CIRCLE * (summary.completionRate ?: 0.0).toFloat(),
+                false,
+                style = stroke,
+            )
+        }
+        Column {
+            Label(stringResource(if (week) R.string.now_week else R.string.now_month), size = 12)
+            BasicText(
+                stringResource(R.string.now_count, summary.completed, total),
+                style = TextStyle(colors.ink, 18.sp, FontWeight.ExtraBold, fontFamily = PacenoteFonts.nunito),
+            )
+            Label(stringResource(R.string.now_remaining, period.remaining(today)), size = 12, color = colors.muted)
+        }
+    }
+}
+
+@androidx.compose.runtime.Composable
+internal fun PaceCard(
+    pace: Pace,
+    today: LocalDate,
+    onDetail: () -> Unit,
+    onLog: () -> Unit,
+) {
+    val colors = LocalPacenoteColors.current
+    val pair = colors.pairs[pace.routine.colorSlot]
+    val period = pace.target.period
+    val days = period.remaining(today)
+    val name = pace.routine.name
+    val description = stringResource(R.string.now_log, name)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(24.dp))
+            .background(colors.surface)
+            .clickable(onClick = onDetail)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.size(40.dp).background(pair.soft, CircleShape), contentAlignment = Alignment.Center) {
+                Label(name.substring(0, name.offsetByCodePoints(0, 1)), Modifier.clearAndSetSemantics {}, size = 18)
+            }
+            Column(Modifier.weight(1f)) {
+                Label(name, size = 17)
+                val meta = if (period == Period.WEEK) R.string.now_weekly else R.string.now_monthly
+                Label(stringResource(meta, pace.adjustedTarget, days), size = 12, color = colors.muted)
+            }
+            Label(
+                stringResource(R.string.now_count, pace.actual, pace.adjustedTarget),
+                Modifier.clearAndSetSemantics {},
+                size = 17,
+            )
+            Box(
+                Modifier
+                    .clip(CircleShape)
+                    .background(pair.soft)
+                    .clickable(role = Role.Button, onClick = onLog)
+                    .semantics { contentDescription = description }
+                    .sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Label(stringResource(R.string.now_plus), size = 16)
+            }
+        }
+        PaceBar(pace)
+        PaceHint(pace, days)
+    }
+}
+
+@androidx.compose.runtime.Composable
+internal fun PaceBar(
+    pace: Pace,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LocalPacenoteColors.current
+    val description = stringResource(R.string.now_pace, pace.adjustedTarget, pace.actual, pace.expected)
+    Canvas(modifier.fillMaxWidth().height(16.dp).semantics { contentDescription = description }) {
+        val target = pace.adjustedTarget
+        val marker = size.width * pace.expected.toFloat() / target
+        val width = 8.dp.toPx()
+        val start = Offset(width / 2, center.y)
+        drawLine(colors.track, start, Offset(size.width - start.x, center.y), width, StrokeCap.Round)
+        if (pace.actual > 0) {
+            val end = start.x + (size.width - width) * pace.actual / target
+            drawLine(colors.pairs[pace.routine.colorSlot].strong, start, Offset(end, center.y), width, StrokeCap.Round)
+        }
+        drawLine(colors.ink, Offset(marker, 0f), Offset(marker, size.height), 2.dp.toPx())
+    }
+}
+
+@androidx.compose.runtime.Composable
+private fun PaceHint(
+    pace: Pace,
+    days: Long,
+) {
+    val colors = LocalPacenoteColors.current
+    val late = pace.status == PaceStatus.LATE
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.Center) {
+        Label(
+            stringResource(if (late) R.string.now_slow else R.string.now_ok),
+            Modifier
+                .background(if (late) colors.lateBg else colors.okBg, CircleShape)
+                .padding(horizontal = 10.dp, vertical = 4.dp),
+            size = 12,
+            color = if (late) colors.lateFg else colors.okFg,
+        )
+        Label(
+            stringResource(R.string.now_hint, pace.adjustedTarget - pace.actual, days),
+            Modifier
+                .padding(vertical = 4.dp),
+            size = 12,
+            color = colors.muted,
+        )
+    }
+}
