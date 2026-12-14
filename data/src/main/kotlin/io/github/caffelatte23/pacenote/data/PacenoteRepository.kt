@@ -29,7 +29,7 @@ class DataContainer(
     context: Context,
     afterWrite: () -> Unit = {},
 ) {
-    private val db =
+    internal val db =
         Room
             .databaseBuilder(
                 context.applicationContext,
