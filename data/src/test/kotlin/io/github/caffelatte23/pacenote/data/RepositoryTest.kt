@@ -47,6 +47,22 @@ class RepositoryTest {
     fun close() = db.close()
 
     @Test
+    fun movingPastHiddenRowsOnlyChangesTheMovedRoutine() =
+        runBlocking {
+            val first = repo.saveRoutine(walk, monday)
+            val second = repo.saveRoutine(walk.copy(sortOrder = "b", period = Period.MONTH), monday)
+            val third = repo.saveRoutine(walk.copy(sortOrder = "c"), monday)
+            val before = repo.observe(today..today).first()
+            now = now.plusMinutes(1)
+            repo.moveRoutine(third, first, after = true)
+            val result = repo.observe(today..today).first()
+            assertEquals(listOf(first, third, second), result.routines.map { it.id })
+            assertEquals(before.routines.take(2), result.routines.filterNot { it.id == third })
+            assertEquals(now.toInstant(), result.routines[1].updatedAt)
+            assertEquals(before.targets.toSet(), result.targets.toSet())
+        }
+
+    @Test
     fun uuidUsesEpochMillisAndInjectedRandom() {
         val instant = now.toInstant()
         val id = uuidV7(instant, Random(1))

@@ -50,4 +50,32 @@
         <item>部屋の掃除 月2回</item>
         <item>家計簿 月2回</item>
     </string-array>
+
+    <string name="manage_count">%1$dつ続けています</string>
+    <string name="manage_add">＋ 追加</string>
+    <string name="manage_all">すべて</string>
+    <string name="manage_daily">毎日</string>
+    <string name="manage_week">週</string>
+    <string name="manage_month">月</string>
+    <string name="manage_weekly">週ごと</string>
+    <string name="manage_monthly">月ごと</string>
+    <string name="manage_today">今日 %1$d/%2$d</string>
+    <string name="manage_monday">月曜はじまり</string>
+    <string name="manage_sunday">日曜はじまり</string>
+    <string name="manage_first">1日はじまり</string>
+    <string name="manage_done">今日できた</string>
+    <string name="manage_pending">今日はまだです</string>
+    <string name="manage_time">%1$sにお知らせ</string>
+    <string name="manage_week_count">週%1$d</string>
+    <string name="manage_month_count">月%1$d</string>
+    <string name="manage_week_progress">今週 %1$d/%2$d</string>
+    <string name="manage_month_progress">今月 %1$d/%2$d</string>
+    <string name="manage_complete">%1$s · できた</string>
+    <string name="manage_paused">おやすみ中</string>
+    <string name="manage_times">%1$s回</string>
+    <string name="manage_resume">%1$s · %2$d月%3$d日からまた始めます</string>
+    <string name="manage_archive">しまったルーティーン（%1$dつ）</string>
+    <string name="manage_up">上に移動</string>
+    <string name="manage_down">下に移動</string>
+    <string name="manage_drag">%1$sを並べ替え</string>
 </resources>

@@ -12,6 +12,7 @@ import io.github.caffelatte23.pacenote.core.Routine
 import io.github.caffelatte23.pacenote.core.Target
 import io.github.caffelatte23.pacenote.core.UuidV7
 import io.github.caffelatte23.pacenote.core.WeekStart
+import io.github.caffelatte23.pacenote.core.sortOrderBetween
 import io.github.caffelatte23.pacenote.core.targetOn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -177,6 +178,26 @@ class PacenoteRepository internal constructor(
                 }
             dao.save(updated.copy(updatedAt = stamp).toEntity())
         }
+
+    val weekStart: Flow<WeekStart> =
+        dao.settings().map { settings ->
+            if (settings.any { it.key == "week_start" && it.value == "sun" }) WeekStart.SUNDAY else WeekStart.MONDAY
+        }
+
+    suspend fun moveRoutine(
+        id: UuidV7,
+        anchor: UuidV7,
+        after: Boolean,
+    ) = write { time ->
+        val rows = dao.routines().filterNot { it.id == id.value.toString() }
+        val index = rows.indexOfFirst { it.id == anchor.value.toString() }
+        if (index >= 0) {
+            // Include hidden groups so the new key stays unique when a routine changes frequency.
+            val slot = if (after) index + 1 else index
+            val key = sortOrderBetween(rows.getOrNull(slot - 1)?.sortOrder, rows.getOrNull(slot)?.sortOrder)
+            dao.save(routine(id).copy(sortOrder = key, updatedAt = time.toInstant()).toEntity())
+        }
+    }
 
     suspend fun setArchived(
         id: UuidV7,
