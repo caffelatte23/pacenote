@@ -33,6 +33,14 @@ data class Pace(
 fun Iterable<Pace>.sortedByUrgency(): List<Pace> =
     filter { it.urgency != null }.sortedWith(compareByDescending<Pace> { it.urgency }.thenBy { it.routine.sortOrder })
 
+internal fun Routine.targetOn(
+    date: LocalDate,
+    targets: List<Target>,
+): Target? =
+    targets
+        .filter { it.routineId == id && it.deletedAt == null && it.effectiveFrom <= date }
+        .maxWithOrNull(compareBy(Target::effectiveFrom, Target::updatedAt))
+
 fun Routine.paceOn(
     today: LocalDate,
     weekStart: WeekStart,
@@ -41,10 +49,7 @@ fun Routine.paceOn(
     pauses: List<Pause> = emptyList(),
     tolerance: LateTolerance = LateTolerance.NORMAL,
 ): Pace? {
-    val target =
-        targets
-            .filter { it.routineId == id && it.deletedAt == null && it.effectiveFrom <= today }
-            .maxWithOrNull(compareBy(Target::effectiveFrom, Target::updatedAt))
+    val target = targetOn(today, targets)
     if (target == null || target.period == Period.DAY) return null
 
     val range = target.period.rangeContaining(today, weekStart)
