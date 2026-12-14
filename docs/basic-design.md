@@ -90,7 +90,7 @@ Pacenote の仕様の正本。実装計画は GitHub の issue で管理する�
 | --- | --- | --- |
 | id | TEXT | 主キー |
 | routine\_id | TEXT | 対象のルーティーン |
-| occurred\_on | TEXT (YYYY-MM-DD) | やった日（端末の現地日付）。集計はこの列だけを見る |
+| occurred\_on | TEXT (YYYY-MM-DD) | やった日（端末の現地日付）。未来の日付には記録できない。集計はこの列だけを見る |
 | recorded\_at | TEXT (ISO 8601) | 記録した日時（タイムゾーン付き） |
 | source | TEXT | app ／ widget ／ watch ／ health |
 | updated\_at, deleted\_at | TEXT | 共通列 |

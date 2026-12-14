@@ -126,6 +126,25 @@ class RepositoryTest {
         }
 
     @Test
+    fun addLogAcceptsTodayAndYesterdayButRejectsTomorrow() =
+        runBlocking {
+            val id = repo.saveRoutine(walk, monday)
+            val yesterday = today.minusDays(1)
+            val tomorrow = today.plusDays(1)
+            val data = repo.observe(yesterday..tomorrow)
+            val result = runCatching { repo.addLog(id, tomorrow) }
+            assertTrue(result.exceptionOrNull() is IllegalArgumentException)
+            assertTrue(data.first().logs.isEmpty())
+            assertEquals(1, writes)
+
+            repo.addLog(id, today)
+            repo.addLog(id, yesterday)
+            val logs = data.first().logs
+            assertEquals(listOf(yesterday, today), logs.map { it.occurredOn }.sorted())
+            assertEquals(3, writes)
+        }
+
+    @Test
     fun rangeIncludesMultipleRoutinesAndCancellationLeavesTombstone() =
         runBlocking {
             val id = repo.saveRoutine(walk, monday)

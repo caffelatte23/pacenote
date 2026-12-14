@@ -136,10 +136,12 @@ class PacenoteRepository internal constructor(
         source: LogSource = LogSource.APP,
     ): UuidV7 =
         write { time ->
+            val today = time.toLocalDate()
+            require(date == null || date <= today)
             routine(id)
             val stamp = time.toInstant()
             val key = uuidV7(stamp, random)
-            dao.insert(Log(key, id, date ?: time.toLocalDate(), time, source, stamp).toEntity())
+            dao.insert(Log(key, id, date ?: today, time, source, stamp).toEntity())
             key
         }
 
