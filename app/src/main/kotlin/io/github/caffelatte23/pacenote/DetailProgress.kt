@@ -24,9 +24,9 @@ import androidx.compose.ui.unit.dp
 import io.github.caffelatte23.pacenote.core.Pace
 import io.github.caffelatte23.pacenote.core.PaceStatus
 import io.github.caffelatte23.pacenote.core.Period
-import io.github.caffelatte23.pacenote.core.WeekStart
 import io.github.caffelatte23.pacenote.core.summary
 import io.github.caffelatte23.pacenote.theme.LocalPacenoteColors
+import io.github.caffelatte23.pacenote.theme.LocalSettings
 import java.time.DayOfWeek
 import java.time.LocalDate
 
@@ -143,7 +143,7 @@ private fun WeekDots(state: DetailState) {
     val today = state.today
     val colors = LocalPacenoteColors.current
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        val start = Period.WEEK.rangeContaining(today, WeekStart.MONDAY).start
+        val start = Period.WEEK.rangeContaining(today, LocalSettings.current.weekStart).start
         repeat(DayOfWeek.entries.size) { index ->
             val date = start.plusDays(index.toLong())
             val count =

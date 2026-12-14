@@ -199,10 +199,17 @@ class PacenoteRepository internal constructor(
             dao.save(updated.copy(updatedAt = stamp).toEntity())
         }
 
-    val weekStart: Flow<WeekStart> =
-        dao.settings().map { settings ->
-            if (settings.any { it.key == "week_start" && it.value == "sun" }) WeekStart.SUNDAY else WeekStart.MONDAY
-        }
+    val settings = Settings()
+    val weekStart = settings.values.map { it.weekStart }
+
+    inner class Settings internal constructor() {
+        val values = dao.settings().map { rows -> AppSettings(rows.associate { it.key to it.value }) }
+
+        suspend fun save(
+            key: String,
+            value: String,
+        ) = write { time -> dao.save(SettingEntity(key, value, time.toInstant().toString())) }
+    }
 
     suspend fun moveRoutine(
         id: UuidV7,

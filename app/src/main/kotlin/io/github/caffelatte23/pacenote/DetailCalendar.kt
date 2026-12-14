@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import io.github.caffelatte23.pacenote.theme.LocalPacenoteColors
+import io.github.caffelatte23.pacenote.theme.LocalSettings
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -85,8 +86,9 @@ private fun CalendarGrid(
     toggle: (LocalDate) -> Unit,
 ) {
     val colors = LocalPacenoteColors.current
-    val days = DayOfWeek.entries
-    val offset = month.atDay(1).dayOfWeek.ordinal
+    val first = LocalSettings.current.weekStart.day
+    val days = DayOfWeek.entries.map { first.plus(it.ordinal.toLong()) }
+    val offset = days.indexOf(month.atDay(1).dayOfWeek)
     Column(
         Modifier
             .horizontalScroll(rememberScrollState())

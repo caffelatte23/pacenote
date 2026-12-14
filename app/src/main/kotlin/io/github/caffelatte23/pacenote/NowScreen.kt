@@ -52,13 +52,13 @@ import io.github.caffelatte23.pacenote.core.PaceStatus
 import io.github.caffelatte23.pacenote.core.Period
 import io.github.caffelatte23.pacenote.core.Routine
 import io.github.caffelatte23.pacenote.core.UuidV7
-import io.github.caffelatte23.pacenote.core.WeekStart
 import io.github.caffelatte23.pacenote.core.isActiveOn
 import io.github.caffelatte23.pacenote.core.paceOn
 import io.github.caffelatte23.pacenote.core.sortedByUrgency
 import io.github.caffelatte23.pacenote.core.targetOn
 import io.github.caffelatte23.pacenote.data.RoutineData
 import io.github.caffelatte23.pacenote.theme.LocalPacenoteColors
+import io.github.caffelatte23.pacenote.theme.LocalSettings
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -94,9 +94,9 @@ internal fun NowScreen(
             value = LocalDate.now()
         }
     }
-    val data by remember(today) {
-        // shortcut: Monday and normal tolerance are fixed until settings (#21) are available.
-        val week = Period.WEEK.rangeContaining(today, WeekStart.MONDAY)
+    val settings = LocalSettings.current
+    val data by remember(today, settings.weekStart) {
+        val week = Period.WEEK.rangeContaining(today, settings.weekStart)
         repository.observe(minOf(today.withDayOfMonth(1), week.start)..today)
     }.collectAsStateWithLifecycle(null)
     val scope = rememberCoroutineScope()
@@ -178,16 +178,23 @@ private fun NowList(
     update: (UuidV7, UuidV7?, String?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val logs = data.logs
+    val settings = LocalSettings.current
     val routines = data.routines.filter { it.archivedAt == null }
     val active = routines.filter { it.isActiveOn(today, data.pauses) }
     val daily = active.filter { it.targetOn(today, data.targets)?.period == Period.DAY }
-    val completed = logs.filter { it.occurredOn == today }.associateBy { it.routineId }
+    val completed = data.logs.filter { it.occurredOn == today }.associateBy { it.routineId }
     val paces =
-        remember(data, today) {
-            val grouped = logs.groupBy { it.routineId }
+        remember(data, today, settings) {
+            val grouped = data.logs.groupBy { it.routineId }
             routines.mapNotNull {
-                it.paceOn(today, WeekStart.MONDAY, data.targets, grouped[it.id].orEmpty(), data.pauses)
+                it.paceOn(
+                    today,
+                    settings.weekStart,
+                    data.targets,
+                    grouped[it.id].orEmpty(),
+                    data.pauses,
+                    settings.tolerance,
+                )
             }
         }
     val ordered = paces.sortedByUrgency()
@@ -195,8 +202,7 @@ private fun NowList(
     val colors = LocalPacenoteColors.current
     LazyColumn(modifier.fillMaxSize().padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            val pattern = stringResource(R.string.now_date)
-            val format = DateTimeFormatter.ofPattern(pattern, Locale.JAPAN)
+            val format = DateTimeFormatter.ofPattern(stringResource(R.string.now_date), Locale.JAPAN)
             Label(today.format(format), Modifier.padding(top = 20.dp), size = 13, color = colors.muted)
             Label(stringResource(R.string.now_hello), size = 28)
         }

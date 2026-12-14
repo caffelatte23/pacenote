@@ -33,13 +33,14 @@ import io.github.caffelatte23.pacenote.core.Period
 import io.github.caffelatte23.pacenote.core.Routine
 import io.github.caffelatte23.pacenote.core.RoutineHistory
 import io.github.caffelatte23.pacenote.core.Target
-import io.github.caffelatte23.pacenote.core.WeekStart
 import io.github.caffelatte23.pacenote.core.historyOn
 import io.github.caffelatte23.pacenote.core.paceOn
 import io.github.caffelatte23.pacenote.core.targetOn
+import io.github.caffelatte23.pacenote.data.AppSettings
 import io.github.caffelatte23.pacenote.data.PacenoteRepository
 import io.github.caffelatte23.pacenote.data.RoutineData
 import io.github.caffelatte23.pacenote.theme.LocalPacenoteColors
+import io.github.caffelatte23.pacenote.theme.LocalSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -64,16 +65,18 @@ internal data class DetailState(
     val created = routine.createdAt.toLocalDate()
 }
 
-private fun RoutineData.detail(today: LocalDate): DetailState? {
+private fun RoutineData.detail(
+    today: LocalDate,
+    settings: AppSettings,
+): DetailState? {
     val routine = routines.singleOrNull()
     val target = routine?.targetOn(today, targets) ?: return null
-    // shortcut: Monday and normal tolerance are fixed until settings (#21) are available.
     return DetailState(
         today,
         routine,
         target,
-        routine.paceOn(today, WeekStart.MONDAY, targets, logs, pauses),
-        routine.historyOn(today, WeekStart.MONDAY, targets, logs, pauses),
+        routine.paceOn(today, settings.weekStart, targets, logs, pauses, settings.tolerance),
+        routine.historyOn(today, settings.weekStart, targets, logs, pauses),
         pauses,
     )
 }
@@ -92,10 +95,11 @@ internal fun DetailScreen(
             value = LocalDate.now()
         }
     }
-    val data by remember(id, today) {
+    val settings = LocalSettings.current
+    val data by remember(id, today, settings) {
         repository
             .observe(LocalDate.MIN..today, id)
-            .map { Result.success(it.detail(today)) }
+            .map { Result.success(it.detail(today, settings)) }
             .flowOn(Dispatchers.Default)
     }.collectAsStateWithLifecycle(null)
     val state = data?.getOrNull()

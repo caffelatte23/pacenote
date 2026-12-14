@@ -114,6 +114,7 @@ Pacenote の仕様の正本。実装計画は GitHub の issue で管理する�
 | theme | peach ／ mint ／ lavender ／ night ／ simple |
 | theme\_auto\_night | ダークモード時に night にするか |
 | notifications\_enabled | 通知の全体オンオフ |
+| morning\_time | 朝のお知らせの時刻（HH:MM、既定 08:00） |
 | late\_tolerance | strict（0.3）／ normal（0.6、既定）／ loose（1.0） |
 
 ## 5. ペース計算と集計

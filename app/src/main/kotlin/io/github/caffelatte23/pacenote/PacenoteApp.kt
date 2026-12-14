@@ -78,8 +78,12 @@ internal fun PacenoteApp(modifier: Modifier = Modifier) {
             composable<Add>(deepLinks = listOf(navDeepLink<Add>(basePath = "pacenote://app/add"))) {
                 EditScreen(null, onClose = { controller.navigateUp() })
             }
-            screen<ThemePicker>("theme", R.string.theme_picker)
-            screen<Settings>("settings", R.string.settings)
+            composable<ThemePicker>(deepLinks = listOf(navDeepLink<ThemePicker>(basePath = "pacenote://app/theme"))) {
+                ThemeScreen(onBack = { controller.navigateUp() })
+            }
+            composable<Settings>(deepLinks = listOf(navDeepLink<Settings>(basePath = "pacenote://app/settings"))) {
+                SettingsScreen(onBack = { controller.navigateUp() }, onTheme = { controller.navigate(ThemePicker) })
+            }
             composable<Archive>(deepLinks = listOf(navDeepLink<Archive>(basePath = "pacenote://app/archive"))) {
                 ArchiveScreen(onClose = { controller.navigateUp() })
             }
