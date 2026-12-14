@@ -1,4 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Pacenote</string>
+    <string name="now">いま</string>
+    <string name="summary">ふりかえり</string>
+    <string name="routines">ルーティーン</string>
+    <string name="detail">ルーティーン詳細\n%1$s</string>
+    <string name="edit">ルーティーンの編集\n%1$s</string>
+    <string name="add">ルーティーンの追加</string>
+    <string name="theme_picker">きせかえ</string>
+    <string name="settings">設定</string>
+    <string name="archive">アーカイブ一覧</string>
+    <string name="onboarding">ようこそ</string>
 </resources>
