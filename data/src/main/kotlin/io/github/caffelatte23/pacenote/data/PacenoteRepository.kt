@@ -71,6 +71,12 @@ data class RoutineData(
     val logs: List<Log>,
 )
 
+data class ArchivedRoutine(
+    val routine: Routine,
+    val target: Target?,
+    val total: Int,
+)
+
 class PacenoteRepository internal constructor(
     private val db: PacenoteDatabase,
     private val now: () -> OffsetDateTime,
@@ -197,6 +203,28 @@ class PacenoteRepository internal constructor(
             val key = sortOrderBetween(rows.getOrNull(slot - 1)?.sortOrder, rows.getOrNull(slot)?.sortOrder)
             dao.save(routine(id).copy(sortOrder = key, updatedAt = time.toInstant()).toEntity())
         }
+    }
+
+    val archive = Archive()
+
+    inner class Archive internal constructor() {
+        val rows: Flow<List<ArchivedRoutine>> =
+            db.invalidationTracker
+                .createFlow("routine", "routine_target", "log")
+                .map {
+                    db.withTransaction {
+                        val targets = dao.allTargets().map { it.toCore() }
+                        val today = now().toLocalDate()
+                        dao
+                            .archived()
+                            .map {
+                                val routine = it.routine.toCore()
+                                ArchivedRoutine(routine, routine.targetOn(today, targets), it.total)
+                            }.sortedByDescending { it.routine.archivedAt }
+                    }
+                }.flowOn(Dispatchers.IO)
+
+        suspend fun delete(id: UuidV7) = write { check(dao.deleteArchived(id.value.toString()) == 1) }
     }
 
     suspend fun setArchived(

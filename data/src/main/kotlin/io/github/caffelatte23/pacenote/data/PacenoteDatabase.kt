@@ -16,8 +16,30 @@ internal abstract class PacenoteDatabase : RoomDatabase() {
     abstract fun dao(): PacenoteDao
 }
 
+internal data class ArchivedRow(
+    @androidx.room.Embedded val routine: RoutineEntity,
+    val total: Int,
+)
+
+internal interface ArchiveDao {
+    @Query(
+        """
+        SELECT routine.*, COUNT(log.id) AS total FROM routine
+        LEFT JOIN log ON log.routine_id = routine.id AND log.deleted_at IS NULL
+        WHERE routine.archived_at IS NOT NULL AND routine.deleted_at IS NULL
+        GROUP BY routine.id
+        """,
+    )
+    suspend fun archived(): List<ArchivedRow>
+
+    @Query("DELETE FROM routine WHERE id = :id AND archived_at IS NOT NULL AND deleted_at IS NULL")
+    suspend fun deleteArchived(id: String): Int
+}
+
 @Dao
-internal interface PacenoteDao : PacenoteWrites {
+internal interface PacenoteDao :
+    PacenoteWrites,
+    ArchiveDao {
     @Query("SELECT * FROM routine WHERE id = :id AND deleted_at IS NULL")
     suspend fun routine(id: String): RoutineEntity?
 

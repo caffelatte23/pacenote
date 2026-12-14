@@ -94,7 +94,11 @@ internal fun EditScreen(
             target?.period ?: Period.WEEK,
             target?.targetCount ?: 2,
         )
-    EditForm(initial, routine == null, onClose, modifier) {
+    EditForm(initial, routine == null, onClose, modifier, actions = {
+        if (routine != null && routine.archivedAt == null) {
+            RoutineActions(routine, data.pauses, repository, onClose)
+        }
+    }) {
         repository.saveRoutine(it, repository.weekStart.first(), routine?.id)
     }
 }
@@ -105,6 +109,7 @@ private fun EditForm(
     creating: Boolean,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    actions: @Composable () -> Unit = {},
     save: suspend (RoutineInput) -> Unit,
 ) {
     val field = rememberTextFieldState(initial.name)
@@ -158,6 +163,7 @@ private fun EditForm(
                 PreferredDays(days) { days = if (it in days) days - it else days + it }
             }
             Reminders(mode, time, { mode = it }, { time = it })
+            if (!saving) actions()
         }
     }
 }

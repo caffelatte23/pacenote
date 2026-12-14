@@ -40,6 +40,7 @@ import androidx.compose.ui.zIndex
 import io.github.caffelatte23.pacenote.core.PaceStatus
 import io.github.caffelatte23.pacenote.core.Period
 import io.github.caffelatte23.pacenote.core.Reminder
+import io.github.caffelatte23.pacenote.core.Routine
 import io.github.caffelatte23.pacenote.core.UuidV7
 import io.github.caffelatte23.pacenote.core.WeekStart
 import io.github.caffelatte23.pacenote.theme.LocalPacenoteColors
@@ -86,7 +87,7 @@ internal fun RoutineGroup(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    ItemName(item, item.progress(), Modifier.weight(1f))
+                    ItemName(item.routine, item.progress(), Modifier.weight(1f))
                     ManageLabel(
                         item.frequency(),
                         12.sp,
@@ -268,7 +269,7 @@ internal fun PausedGroup(
                 }
             val note = item.resume?.let { stringResource(R.string.manage_resume, freq, it.monthValue, it.dayOfMonth) }
             ItemName(
-                item,
+                item.routine,
                 note ?: freq,
                 Modifier
                     .fillMaxWidth()
@@ -282,33 +283,35 @@ internal fun PausedGroup(
                         )
                     }.heightIn(min = 68.dp)
                     .padding(horizontal = 16.dp),
+                paused = true,
             )
         }
     }
 }
 
 @Composable
-private fun ItemName(
-    item: ManageItem,
+internal fun ItemName(
+    routine: Routine,
     note: String,
     modifier: Modifier = Modifier,
+    paused: Boolean = false,
 ) {
     val colors = LocalPacenoteColors.current
-    val pair = colors.pairs[item.routine.colorSlot]
+    val pair = colors.pairs[routine.colorSlot]
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(
-            Modifier.size(40.dp).background(if (item.paused) colors.surface else pair.soft, CircleShape),
+            Modifier.size(40.dp).background(if (paused) colors.surface else pair.soft, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            if (item.paused) {
+            if (paused) {
                 Image(painterResource(R.drawable.ic_pause), null, colorFilter = ColorFilter.tint(colors.muted))
             } else {
-                val name = item.routine.name
+                val name = routine.name
                 ManageLabel(name.substring(0, name.offsetByCodePoints(0, 1)), 15.sp, color = pair.strong, bold = true)
             }
         }
         Column {
-            ManageLabel(item.routine.name, 15.sp, bold = true)
+            ManageLabel(routine.name, 15.sp, bold = true)
             ManageLabel(note, 12.sp, color = colors.muted)
         }
     }
