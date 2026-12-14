@@ -58,6 +58,8 @@ Pacenote の仕様の正本。実装計画は GitHub の issue で管理する�
 - 削除は `deleted_at` による論理削除
 - 全テーブルに `updated_at`
 
+ルーティーンを完全削除すると、紐づく目標の履歴・記録・休止も削除する（ON DELETE CASCADE）。
+
 **routine**
 
 | 列 | 型 | 内容 |
@@ -67,7 +69,7 @@ Pacenote の仕様の正本。実装計画は GitHub の issue で管理する�
 | color\_slot | INTEGER 0–6 | 色の枠。実際の色はテーマの `pairs[color_slot]` |
 | preferred\_days | INTEGER | やりやすい曜日（月=bit0、日=bit6）。通知にだけ使い、集計には使わない |
 | reminder\_mode | TEXT | off ／ late ／ time |
-| reminder\_time | TEXT | HH:MM（timeのとき。lateのときは朝の通知時刻） |
+| reminder\_time | TEXT NULL | off は NULL。time は指定時刻、late は朝の通知時刻（HH:MM） |
 | sort\_order | TEXT | 並び順。他の行を書き換えずに済む文字列の順序キー |
 | archived\_at | TEXT NULL | アーカイブした日時 |
 | created\_at, updated\_at, deleted\_at | TEXT (ISO 8601) | 共通列 |
@@ -104,7 +106,7 @@ Pacenote の仕様の正本。実装計画は GitHub の issue で管理する�
 | start\_on | TEXT (YYYY-MM-DD) | 休止の初日 |
 | end\_on | TEXT NULL | 再開の前日。NULLは「再開するまで」 |
 
-**setting** はキーと値の組。
+**setting** は `key`（TEXT、主キー）、`value`（TEXT、真偽値は `true` ／ `false`）、`updated_at`（TEXT、ISO 8601）を持つ。キーごとに値を上書きするため、`id` と `deleted_at` は持たない。
 
 | キー | 値 |
 | --- | --- |
