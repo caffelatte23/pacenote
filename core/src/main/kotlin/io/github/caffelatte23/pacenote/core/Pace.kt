@@ -25,16 +25,13 @@ data class Pace(
     val adjustedTarget: Int,
     val actual: Int,
     val status: PaceStatus,
-    val remainingDays: Int,
+    val urgency: Double?,
 ) {
     val expected: Double get() = adjustedTarget.toDouble() * elapsedDays / activeDays
-
-    companion object {
-        val byUrgency =
-            compareByDescending<Pace> { (it.adjustedTarget - it.actual).toDouble() / it.remainingDays }
-                .thenBy { it.routine.sortOrder }
-    }
 }
+
+fun Iterable<Pace>.sortedByUrgency(): List<Pace> =
+    filter { it.urgency != null }.sortedWith(compareByDescending<Pace> { it.urgency }.thenBy { it.routine.sortOrder })
 
 fun Routine.paceOn(
     today: LocalDate,
@@ -51,20 +48,26 @@ fun Routine.paceOn(
     if (target == null || target.period == Period.DAY) return null
 
     val range = target.period.rangeContaining(today, weekStart)
+    val recordDays = maxOf(range.start, createdAt.toLocalDate())..range.endInclusive
     val days = DAYS.between(range.start, range.endInclusive).toInt() + 1
     val active =
         (0 until days)
             .map { range.start.plusDays(it.toLong()) }
-            .filter { it >= createdAt.toLocalDate() && pauses.none { pause -> pause.covers(id, it) } }
+            .filter { it in recordDays && pauses.none { pause -> pause.covers(id, it) } }
     val elapsed = active.count { it <= today }
     val adjusted = (target.targetCount.toDouble() * active.size / days).roundToInt().coerceAtLeast(1)
-    val actual = logs.count { it.routineId == id && it.deletedAt == null && it.occurredOn in active }
-    val remaining = DAYS.between(today, range.endInclusive).toInt() + 1
+    val actual = logs.count { it.routineId == id && it.deletedAt == null && it.occurredOn in recordDays }
     return if (active.isEmpty()) {
         null
     } else {
         val status = tolerance.status(adjusted, elapsed, active.size, actual)
-        Pace(this, target, active.size, elapsed, adjusted, actual, status, remaining)
+        val urgency =
+            if (today in active && actual < adjusted) {
+                (adjusted - actual).toDouble() / (active.size - elapsed + 1)
+            } else {
+                null
+            }
+        Pace(this, target, active.size, elapsed, adjusted, actual, status, urgency)
     }
 }
 

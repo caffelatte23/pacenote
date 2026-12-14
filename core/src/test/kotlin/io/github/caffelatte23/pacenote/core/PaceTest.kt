@@ -29,11 +29,12 @@ class PaceTest {
         assertEquals(1, pace.elapsedDays)
         assertEquals(3, pace.adjustedTarget)
         assertEquals(0.2, pace.expected)
+        assertEquals(0, late.paceOn(today, monday, listOf(month), listOf(log))?.actual)
         assertEquals(1, late.paceOn(today, monday, listOf(month.copy(targetCount = 1)))?.adjustedTarget)
     }
 
     @Test
-    fun overlappingPausesExcludeDaysAndLogsOnce() {
+    fun overlappingPausesReduceDaysButKeepLogs() {
         val today = first.plusDays(3)
         val pauses =
             listOf(
@@ -46,7 +47,7 @@ class PaceTest {
         assertEquals(4, pace.activeDays)
         assertEquals(1, pace.elapsedDays)
         assertEquals(4, pace.adjustedTarget)
-        assertEquals(1, pace.actual)
+        assertEquals(2, pace.actual)
         assertEquals(PaceStatus.ON_TRACK, pace.status)
     }
 
@@ -60,7 +61,8 @@ class PaceTest {
     fun latestEditAppliesFromStartOfWeek() {
         val next = first.plusWeeks(1)
         val change = week.copy(effectiveFrom = next, targetCount = 2, updatedAt = now.plusSeconds(1))
-        val history = listOf(change, week.copy(effectiveFrom = next), week)
+        val deleted = change.copy(targetCount = 3, updatedAt = now.plusSeconds(2), deletedAt = now.plusSeconds(3))
+        val history = listOf(change, deleted, week.copy(effectiveFrom = next), week)
         assertEquals(7, routine.paceOn(next.minusDays(1), monday, history)?.adjustedTarget)
         val logs = listOf(log.copy(occurredOn = next), log.copy(occurredOn = next))
         assertEquals(PaceStatus.DONE, routine.paceOn(next, monday, history, logs)?.status)
@@ -88,7 +90,7 @@ class PaceTest {
     }
 
     @Test
-    fun ordersByRemainingCountPerCalendarDayThenSortOrder() {
+    fun ordersByRemainingCountPerActiveDayThenSortOrder() {
         fun pace(
             order: String,
             count: Int,
@@ -102,14 +104,26 @@ class PaceTest {
         val a = pace("a", 1, Period.WEEK)
         val b = pace("b", 1, Period.WEEK)
         val c = pace("c", 4, Period.MONTH)
-        assertEquals(listOf(a, b, c), listOf(c, b, a).sortedWith(Pace.byUrgency))
+        assertEquals(listOf(a, b, c), listOf(c, b, a).sortedByUrgency())
     }
 
     @Test
-    fun remainingDaysIncludeTodayAndFuturePause() {
+    fun remainingDaysIncludeTodayButSkipFuturePause() {
         val pauses = listOf(pause.copy(startOn = first.plusDays(5)))
         val pace = requireNotNull(routine.paceOn(first.plusDays(4), monday, listOf(week), pauses = pauses))
-        assertEquals(3, pace.remainingDays)
+        assertEquals(5.0, pace.urgency)
         assertEquals(5, pace.adjustedTarget)
+    }
+
+    @Test
+    fun pausedTodayKeepsPeriodResultsWithoutRanking() {
+        val today = first.plusDays(2)
+        val active = requireNotNull(routine.paceOn(today, monday, listOf(week)))
+        for (end in listOf(today, null)) {
+            val pauses = listOf(pause.copy(startOn = today, endOn = end))
+            val paused = requireNotNull(routine.paceOn(today, monday, listOf(week), pauses = pauses))
+            assertNull(paused.urgency)
+            assertEquals(listOf(active), listOf(paused, active).sortedByUrgency())
+        }
     }
 }
