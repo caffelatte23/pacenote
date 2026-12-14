@@ -46,7 +46,7 @@ class NowScreenTest {
     fun emptyOpensAdd() {
         awaitText("ルーティーンを追加")
         compose.onNodeWithText("ルーティーンを追加").performClick()
-        compose.onNodeWithText(compose.activity.getString(R.string.add)).assertIsDisplayed()
+        awaitText(compose.activity.getString(R.string.edit_add))
     }
 
     @Test

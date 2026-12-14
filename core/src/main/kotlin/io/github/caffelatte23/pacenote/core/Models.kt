@@ -33,6 +33,8 @@ sealed interface Reminder {
     ) : Reminder
 }
 
+fun isValidRoutineName(name: String): Boolean = name.isNotBlank() && name.codePointCount(0, name.length) in NameLengths
+
 data class Routine(
     val id: UuidV7,
     val name: String,
@@ -46,7 +48,7 @@ data class Routine(
     val deletedAt: Instant? = null,
 ) {
     init {
-        require(name.isNotBlank() && name.codePointCount(0, name.length) in NameLengths)
+        require(isValidRoutineName(name))
         require(colorSlot in ColorSlots)
     }
 }
