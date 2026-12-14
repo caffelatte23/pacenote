@@ -13,10 +13,12 @@ import io.github.caffelatte23.pacenote.core.Period
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.time.LocalDate
 
@@ -70,8 +72,10 @@ class OnboardingScreenTest {
         compose.onNodeWithContentDescription("名前").performTextReplacement("散歩")
         compose.onNodeWithText("追加").performClick()
         awaitText("あとで")
+        assertNull(shadowOf(compose.activity).lastRequestedPermission)
         compose.onNodeWithText("あとで").performClick()
         awaitText("いま")
+        assertNull(shadowOf(compose.activity).lastRequestedPermission)
         val repository = (compose.activity.application as PacenoteApplication).container.repository
         val today = LocalDate.now()
         val data = runBlocking { repository.observe(today..today).first() }

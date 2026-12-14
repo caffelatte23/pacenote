@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -24,6 +25,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val loaded by repository.settings.values.collectAsStateWithLifecycle(null)
             val settings = loaded ?: return@setContent
+            LaunchedEffect(settings.notifications, settings.morning) { scheduleMorning(settings) }
             PacenoteTheme(settings.theme.palette, settings.autoNight) {
                 val colors = LocalPacenoteColors.current
                 val darkBarIcons = colors.bg.luminance() > colors.ink.luminance()

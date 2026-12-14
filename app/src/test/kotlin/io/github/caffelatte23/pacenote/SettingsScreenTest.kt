@@ -1,5 +1,6 @@
 package io.github.caffelatte23.pacenote
 
+import android.app.AlarmManager
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -16,10 +17,13 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import io.github.caffelatte23.pacenote.core.Period
 import io.github.caffelatte23.pacenote.core.WeekStart
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertSame
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.time.LocalDate
 
@@ -58,15 +62,30 @@ class SettingsScreenTest {
     @Test
     fun editsTimeAndDisablesNotifications() {
         open("設定")
+        val alarms = shadowOf(requireNotNull(compose.activity.getSystemService(AlarmManager::class.java)))
+        val initial = alarms.scheduledAlarms.single().triggerAtMs
         compose.onNodeWithText("きびしめ").performClick()
         awaitText("目安より0.3回以上遅れたら「すこし遅れ」にします")
         compose.onNodeWithText("08:00").performScrollTo().performClick()
         compose.onNodeWithText("09時").performSemanticsAction(SemanticsActions.OnClick)
         awaitText("09:00")
+        compose.waitUntil(5000L) { alarms.scheduledAlarms.singleOrNull()?.let { it.triggerAtMs != initial } == true }
         compose.onNodeWithText("お知らせを使う").performScrollTo().performClick()
         await(hasText("09:00") and isNotEnabled())
         compose.onNodeWithText("お知らせを使う").assertIsOff()
+        compose.waitUntil(5000L) { alarms.scheduledAlarms.isEmpty() }
         compose.onNodeWithText("ファイルに書き出す").assertIsNotEnabled()
+        val toggle = compose.onNodeWithText("お知らせを使う")
+        toggle.performClick()
+        await(hasText("09:00") and !isNotEnabled())
+        val activity = shadowOf(compose.activity)
+        val request = activity.lastRequestedPermission
+        assertNotNull(request)
+        toggle.performClick()
+        await(hasText("09:00") and isNotEnabled())
+        toggle.performClick()
+        await(hasText("09:00") and !isNotEnabled())
+        assertSame(request, activity.lastRequestedPermission)
     }
 
     @Test
