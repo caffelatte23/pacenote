@@ -1,0 +1,186 @@
+package io.github.caffelatte23.pacenote.data
+
+import android.content.Context
+import androidx.room.Room
+import androidx.room.withTransaction
+import io.github.caffelatte23.pacenote.core.Log
+import io.github.caffelatte23.pacenote.core.LogSource
+import io.github.caffelatte23.pacenote.core.Pause
+import io.github.caffelatte23.pacenote.core.Period
+import io.github.caffelatte23.pacenote.core.Reminder
+import io.github.caffelatte23.pacenote.core.Routine
+import io.github.caffelatte23.pacenote.core.Target
+import io.github.caffelatte23.pacenote.core.UuidV7
+import io.github.caffelatte23.pacenote.core.WeekStart
+import io.github.caffelatte23.pacenote.core.targetOn
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import java.time.DayOfWeek
+import java.time.Instant
+import java.time.LocalDate
+import java.time.OffsetDateTime
+import java.util.UUID
+import kotlin.random.Random
+
+class DataContainer(
+    context: Context,
+    afterWrite: () -> Unit = {},
+) {
+    private val db =
+        Room
+            .databaseBuilder(
+                context.applicationContext,
+                PacenoteDatabase::class.java,
+                "pacenote.db",
+            ).build()
+    val repository = PacenoteRepository(db, OffsetDateTime::now, Random.Default, afterWrite)
+}
+
+private const val SHIFT = 16
+private const val VERSION = 0x7000L
+private const val RANDA = 0xfffL
+private const val RANDB = 0x3fff_ffff_ffff_ffffL
+
+internal fun uuidV7(
+    time: Instant,
+    random: Random,
+): UuidV7 {
+    val high = (time.toEpochMilli() shl SHIFT) or VERSION or (random.nextLong() and RANDA)
+    val low = Long.MIN_VALUE or (random.nextLong() and RANDB)
+    return UuidV7(UUID(high, low))
+}
+
+data class RoutineInput(
+    val name: String,
+    val colorSlot: Int,
+    val preferredDays: Set<DayOfWeek>,
+    val reminder: Reminder,
+    val sortOrder: String,
+    val period: Period,
+    val targetCount: Int,
+)
+
+data class RoutineData(
+    val routines: List<Routine>,
+    val targets: List<Target>,
+    val pauses: List<Pause>,
+    val logs: List<Log>,
+)
+
+class PacenoteRepository internal constructor(
+    private val db: PacenoteDatabase,
+    private val now: () -> OffsetDateTime,
+    private val random: Random,
+    private val afterWrite: () -> Unit,
+) {
+    private val dao = db.dao()
+
+    fun observe(range: ClosedRange<LocalDate>): Flow<RoutineData> =
+        db.invalidationTracker
+            .createFlow("routine", "routine_target", "pause", "log")
+            .map {
+                db.withTransaction {
+                    RoutineData(
+                        dao.routines().map { it.toCore() },
+                        dao.allTargets().map { it.toCore() },
+                        dao.allPauses().map { it.toCore() },
+                        dao.rangeLogs(range.start.toString(), range.endInclusive.toString()).map { it.toCore() },
+                    )
+                }
+            }.flowOn(Dispatchers.IO)
+
+    private suspend fun <T> write(block: suspend (OffsetDateTime) -> T): T =
+        db.withTransaction { block(now()) }.also { afterWrite() }
+
+    private suspend fun routine(id: UuidV7) = requireNotNull(dao.routine(id.value.toString())).toCore()
+
+    suspend fun saveRoutine(
+        input: RoutineInput,
+        weekStart: WeekStart,
+        id: UuidV7? = null,
+    ): UuidV7 =
+        write { time ->
+            val old = id?.let { routine(it) }
+            val stamp = time.toInstant()
+            val key = id ?: uuidV7(stamp, random)
+            val row =
+                Routine(
+                    key,
+                    input.name,
+                    input.colorSlot,
+                    input.preferredDays,
+                    input.reminder,
+                    input.sortOrder,
+                    old?.createdAt ?: time,
+                    stamp,
+                    old?.archivedAt,
+                ).toEntity()
+            if (old == null) dao.insert(row) else dao.save(row)
+            val today = time.toLocalDate()
+            val current = old?.targetOn(today, dao.targets(row.id).first().map { it.toCore() })
+            if (current?.period != input.period || current.targetCount != input.targetCount) {
+                val start = input.period.rangeContaining(today, weekStart).start
+                val target = Target(uuidV7(stamp, random), key, input.period, input.targetCount, start, stamp)
+                dao.retireTargets(row.id, start.toString(), stamp.toString())
+                dao.save(target.toEntity())
+            }
+            key
+        }
+
+    suspend fun addLog(
+        id: UuidV7,
+        date: LocalDate? = null,
+        source: LogSource = LogSource.APP,
+    ): UuidV7 =
+        write { time ->
+            routine(id)
+            val stamp = time.toInstant()
+            val key = uuidV7(stamp, random)
+            dao.insert(Log(key, id, date ?: time.toLocalDate(), time, source, stamp).toEntity())
+            key
+        }
+
+    suspend fun cancelLog(id: UuidV7) =
+        write { time ->
+            check(dao.cancelLog(id.value.toString(), time.toInstant().toString()) == 1)
+        }
+
+    suspend fun pause(
+        id: UuidV7,
+        start: LocalDate,
+        end: LocalDate? = null,
+    ): UuidV7 =
+        write { time ->
+            routine(id)
+            val stamp = time.toInstant()
+            val key = uuidV7(stamp, random)
+            dao.insert(Pause(key, id, start, end, stamp).toEntity())
+            key
+        }
+
+    suspend fun resume(pauseId: UuidV7) =
+        write { time ->
+            val pause = requireNotNull(dao.pause(pauseId.value.toString())).toCore()
+            val today = time.toLocalDate()
+            require(pause.endOn?.isBefore(today) != true)
+            val stamp = time.toInstant()
+            val updated =
+                if (pause.startOn >= today) {
+                    pause.copy(deletedAt = stamp)
+                } else {
+                    pause.copy(endOn = today.minusDays(1))
+                }
+            dao.save(updated.copy(updatedAt = stamp).toEntity())
+        }
+
+    suspend fun setArchived(
+        id: UuidV7,
+        archived: Boolean,
+    ) = write { time ->
+        val stamp = time.toInstant()
+        dao.save(routine(id).copy(archivedAt = if (archived) stamp else null, updatedAt = stamp).toEntity())
+    }
+}

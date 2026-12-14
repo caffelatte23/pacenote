@@ -1,0 +1,189 @@
+package io.github.caffelatte23.pacenote.data
+
+import androidx.room.Room
+import androidx.test.platform.app.InstrumentationRegistry
+import io.github.caffelatte23.pacenote.core.Period
+import io.github.caffelatte23.pacenote.core.Reminder
+import io.github.caffelatte23.pacenote.core.WeekStart
+import io.github.caffelatte23.pacenote.core.paceOn
+import io.github.caffelatte23.pacenote.core.targetOn
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.time.LocalDate
+import java.time.OffsetDateTime
+import kotlin.random.Random
+import kotlin.time.Duration.Companion.seconds
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class RepositoryTest {
+    private val db =
+        Room
+            .inMemoryDatabaseBuilder(
+                InstrumentationRegistry.getInstrumentation().targetContext,
+                PacenoteDatabase::class.java,
+            ).build()
+    private var now = OffsetDateTime.parse("2026-12-15T01:00:00+09:00")
+    private val today = now.toLocalDate()
+    private val monday = WeekStart.MONDAY
+    private var writes = 0
+    private val repo =
+        PacenoteRepository(db, { now }, Random(1)) {
+            check(!db.inTransaction())
+            writes++
+        }
+    private val walk = RoutineInput("Walk", 0, emptySet(), Reminder.Off, "a", Period.WEEK, 2)
+
+    @After
+    fun close() = db.close()
+
+    @Test
+    fun uuidUsesEpochMillisAndInjectedRandom() {
+        val instant = now.toInstant()
+        val id = uuidV7(instant, Random(1))
+        assertEquals(instant.toEpochMilli(), id.value.mostSignificantBits ushr 16)
+        assertEquals(id, uuidV7(instant, Random(1)))
+    }
+
+    @Test
+    fun changingWeekToMonthPreservesNovember() =
+        runBlocking {
+            now = now.minusMonths(1)
+            val id = repo.saveRoutine(walk, monday)
+            val november = now.toLocalDate()
+            now = now.plusMonths(1).minusDays(1)
+            repo.saveRoutine(walk.copy(targetCount = 3), monday, id)
+            val data = repo.observe(november..today)
+            val before = data.first()
+            assertEquals(LocalDate.parse("2026-12-14"), before.targets.maxOf { it.effectiveFrom })
+            now = now.plusDays(1)
+            val monthly = walk.copy(period = Period.MONTH)
+            repo.saveRoutine(monthly, monday, id)
+            repo.saveRoutine(monthly.copy(name = "Run"), monday, id)
+            val after = data.first()
+            val routine = after.routines.single()
+            assertEquals("Run", routine.name)
+            val current = requireNotNull(routine.targetOn(today, after.targets))
+            assertEquals(Period.MONTH, current.period)
+            assertEquals(LocalDate.parse("2026-12-01"), current.effectiveFrom)
+            assertEquals(
+                before.targets.minBy { it.effectiveFrom },
+                routine.paceOn(november, monday, after.targets)!!.target,
+            )
+            assertEquals(2, after.targets.size)
+            db.openHelper.readableDatabase
+                .query(
+                    "SELECT updated_at, deleted_at FROM routine_target WHERE effective_from='2026-12-14'",
+                ).use {
+                    assertTrue(it.moveToFirst())
+                    assertEquals(now.toInstant().toString(), it.getString(0))
+                    assertEquals(it.getString(0), it.getString(1))
+                }
+            assertEquals(4, writes)
+        }
+
+    @Test
+    fun observingSameWeekEditEmitsOnlyTheReplacement() =
+        runBlocking {
+            val sunday = WeekStart.SUNDAY
+            val id = repo.saveRoutine(walk, sunday)
+            val replacement =
+                withTimeout(10.seconds) {
+                    repo
+                        .observe(today..today)
+                        .onEach {
+                            if (it.targets.single().targetCount == 2) {
+                                repo.saveRoutine(walk.copy(targetCount = 3), sunday, id)
+                            }
+                        }.first { it.targets.single().targetCount == 3 }
+                }
+            assertEquals(LocalDate.parse("2026-12-13"), replacement.targets.single().effectiveFrom)
+            assertEquals(2, writes)
+        }
+
+    @Test
+    fun failedTargetInsertRollsBackEditAndRetirement() =
+        runBlocking {
+            val id = repo.saveRoutine(walk, monday)
+            val data = repo.observe(today..today)
+            val before = data.first()
+            db.openHelper.writableDatabase.execSQL(
+                "CREATE TRIGGER fail BEFORE INSERT ON routine_target BEGIN SELECT RAISE(ABORT, 'failed'); END",
+            )
+            val result = runCatching { repo.saveRoutine(walk.copy(name = "Run", targetCount = 3), monday, id) }
+            assertTrue(result.isFailure)
+            assertEquals(before, data.first())
+            assertEquals(1, writes)
+        }
+
+    @Test
+    fun rangeIncludesMultipleRoutinesAndCancellationLeavesTombstone() =
+        runBlocking {
+            val id = repo.saveRoutine(walk, monday)
+            val other = repo.saveRoutine(walk, monday)
+            val log = repo.addLog(id)
+            repo.addLog(other)
+            repo.addLog(id, today.minusDays(1))
+            val data = repo.observe(today..today)
+            assertEquals(
+                setOf(id, other),
+                data
+                    .first()
+                    .logs
+                    .map { it.routineId }
+                    .toSet(),
+            )
+            now = now.plusMinutes(1)
+            repo.cancelLog(log)
+            assertEquals(
+                other,
+                data
+                    .first()
+                    .logs
+                    .single()
+                    .routineId,
+            )
+            db.openHelper.readableDatabase
+                .query(
+                    "SELECT updated_at, deleted_at FROM log WHERE deleted_at IS NOT NULL",
+                ).use {
+                    assertTrue(it.moveToFirst())
+                    assertEquals(now.toInstant().toString(), it.getString(0))
+                    assertEquals(it.getString(0), it.getString(1))
+                }
+            assertEquals(6, writes)
+        }
+
+    @Test
+    fun resumeAndRestoreKeepHistory() =
+        runBlocking {
+            val id = repo.saveRoutine(walk, monday)
+            val pause = repo.pause(id, today)
+            repo.setArchived(id, true)
+            val data = repo.observe(today..today)
+            assertEquals(
+                now.toInstant(),
+                data
+                    .first()
+                    .routines
+                    .single()
+                    .archivedAt,
+            )
+            now = now.plusDays(1)
+            repo.resume(pause)
+            repo.setArchived(id, false)
+            val restored = data.first()
+            assertEquals(null, restored.routines.single().archivedAt)
+            assertEquals(today, restored.pauses.single().endOn)
+            assertEquals(5, writes)
+        }
+}

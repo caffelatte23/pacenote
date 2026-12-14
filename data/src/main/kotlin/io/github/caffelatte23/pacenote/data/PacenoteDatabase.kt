@@ -2,6 +2,7 @@ package io.github.caffelatte23.pacenote.data
 
 import androidx.room.Dao
 import androidx.room.Database
+import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.RoomDatabase
 import androidx.room.Upsert
@@ -16,9 +17,42 @@ internal abstract class PacenoteDatabase : RoomDatabase() {
 }
 
 @Dao
-internal interface PacenoteDao {
+internal interface PacenoteDao : PacenoteWrites {
+    @Query("SELECT * FROM routine WHERE id = :id AND deleted_at IS NULL")
+    suspend fun routine(id: String): RoutineEntity?
+
     @Query("SELECT * FROM routine WHERE deleted_at IS NULL ORDER BY sort_order, id")
-    fun routines(): Flow<List<RoutineEntity>>
+    suspend fun routines(): List<RoutineEntity>
+
+    @Query(
+        """
+        SELECT * FROM routine_target WHERE deleted_at IS NULL
+        AND routine_id IN (SELECT id FROM routine WHERE deleted_at IS NULL)
+        """,
+    )
+    suspend fun allTargets(): List<TargetEntity>
+
+    @Query(
+        """
+        SELECT * FROM pause WHERE deleted_at IS NULL
+        AND routine_id IN (SELECT id FROM routine WHERE deleted_at IS NULL)
+        """,
+    )
+    suspend fun allPauses(): List<PauseEntity>
+
+    @Query(
+        """
+        SELECT * FROM log WHERE routine_id IN (SELECT id FROM routine WHERE deleted_at IS NULL)
+        AND occurred_on BETWEEN :start AND :end AND deleted_at IS NULL
+        """,
+    )
+    suspend fun rangeLogs(
+        start: String,
+        end: String,
+    ): List<LogEntity>
+
+    @Query("SELECT * FROM pause WHERE id = :id AND deleted_at IS NULL")
+    suspend fun pause(id: String): PauseEntity?
 
     @Query(
         """
@@ -47,11 +81,40 @@ internal interface PacenoteDao {
 
     @Query("SELECT * FROM setting")
     fun settings(): Flow<List<SettingEntity>>
+}
+
+internal interface PacenoteWrites {
+    @Query(
+        """
+        UPDATE routine_target SET deleted_at = :now, updated_at = :now
+        WHERE routine_id = :id AND effective_from >= :start AND deleted_at IS NULL
+        """,
+    )
+    suspend fun retireTargets(
+        id: String,
+        start: String,
+        now: String,
+    )
+
+    @Query("UPDATE log SET deleted_at = :now, updated_at = :now WHERE id = :id AND deleted_at IS NULL")
+    suspend fun cancelLog(
+        id: String,
+        now: String,
+    ): Int
+
+    @Insert
+    suspend fun insert(row: RoutineEntity)
+
+    @Insert
+    suspend fun insert(row: LogEntity)
+
+    @Insert
+    suspend fun insert(row: PauseEntity)
 
     @Upsert
     suspend fun save(row: RoutineEntity)
 
-    @Upsert
+    @Insert
     suspend fun save(row: TargetEntity)
 
     @Upsert

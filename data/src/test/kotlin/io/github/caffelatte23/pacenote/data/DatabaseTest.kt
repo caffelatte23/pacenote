@@ -90,7 +90,7 @@ class DatabaseTest {
             val routine = RoutineEntity(id, "Walk", 0, 0, "off", null, "b", null, now, now, null)
             dao.save(routine)
             dao.save(routine.copy(id = other, sortOrder = "a"))
-            assertEquals(listOf(other, id), dao.routines().first().map { it.id })
+            assertEquals(listOf(other, id), dao.routines().map { it.id })
             val target = TargetEntity(id, id, "month", 1, date.toString(), now, null)
             val pause = PauseEntity(id, id, date.toString(), null, now, null)
             dao.save(target)
@@ -107,7 +107,7 @@ class DatabaseTest {
             dao.save(log.copy(deletedAt = now))
             dao.save(routine.copy(deletedAt = now))
             assertEquals(emptyList<LogEntity>(), dao.logs(id, date.toString(), date.toString()).first())
-            assertEquals(listOf(other), dao.routines().first().map { it.id })
+            assertEquals(listOf(other), dao.routines().map { it.id })
         }
 
     @Test
