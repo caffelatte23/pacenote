@@ -66,7 +66,10 @@ internal fun PacenoteApp(modifier: Modifier = Modifier) {
             composable<Routines>(deepLinks = listOf(navDeepLink<Routines>(basePath = "pacenote://app/routines"))) {
                 RoutinesScreen(onNavigate = { controller.navigate(it) })
             }
-            screen<Detail>("detail", R.string.detail) { it.routineId }
+            composable<Detail>(deepLinks = listOf(navDeepLink<Detail>(basePath = "pacenote://app/detail"))) {
+                val id = it.toRoute<Detail>().routineId
+                DetailScreen(id, onBack = { controller.popBackStack() }, onEdit = { controller.navigate(Edit(id)) })
+            }
             screen<Edit>("edit", R.string.edit) { it.routineId }
             screen<Add>("add", R.string.add)
             screen<ThemePicker>("theme", R.string.theme_picker)

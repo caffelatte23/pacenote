@@ -9,9 +9,12 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import java.time.LocalDate
 
 class NavigationE2eTest {
     @get:Rule
@@ -24,8 +27,18 @@ class NavigationE2eTest {
         val summary = hasText(activity.getString(R.string.summary))
         compose.onNode(summary and hasClickAction()).performClick().assertIsSelected()
 
-        val id = "01912345-0000-7000-8000-000000000001"
-        val detail = activity.getString(R.string.detail, id)
+        val repository = (activity.application as PacenoteApplication).container.repository
+        val today = LocalDate.now()
+        val routine =
+            runBlocking {
+                repository
+                    .observe(today..today)
+                    .first()
+                    .routines
+                    .first()
+            }
+        val id = routine.id.value
+        val detail = routine.name
         val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
         val uri = "pacenote://app/detail/$id"
         device.executeShellCommand("am start -a android.intent.action.VIEW -d $uri ${activity.packageName}")
