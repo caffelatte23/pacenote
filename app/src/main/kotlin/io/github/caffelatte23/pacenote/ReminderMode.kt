@@ -130,7 +130,7 @@ private fun TimeValues(
 }
 
 @Composable
-private fun TimePicker(
+internal fun TimePicker(
     time: LocalTime,
     change: (LocalTime) -> Unit,
 ) {

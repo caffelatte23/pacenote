@@ -1,22 +1,15 @@
 package io.github.caffelatte23.pacenote
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextAlign
 import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -24,8 +17,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import io.github.caffelatte23.pacenote.theme.LocalPacenoteColors
-import io.github.caffelatte23.pacenote.theme.PacenoteFonts
-import kotlinx.coroutines.flow.first
+import io.github.caffelatte23.pacenote.theme.LocalSettings
 import kotlinx.serialization.Serializable
 
 @Serializable internal data object Now
@@ -55,14 +47,9 @@ import kotlinx.serialization.Serializable
 @Composable
 internal fun PacenoteApp(modifier: Modifier = Modifier) {
     val app = LocalContext.current.applicationContext as PacenoteApplication
-    val completed by produceState<Boolean?>(if (app.skipOnboarding) true else null, app) {
-        if (!app.skipOnboarding) {
-            val settings = app.container.repository.settings
-            value = settings.setting("onboarded").first() == "true"
-        }
-    }
-    val ready = completed ?: return
-    AppNavigation(if (ready) Now else Onboarding, modifier)
+    val onboarded = LocalSettings.current.onboarded
+    val initial = remember { if (app.skipOnboarding || onboarded) Now else Onboarding }
+    AppNavigation(initial, modifier)
 }
 
 @Composable
@@ -97,8 +84,12 @@ private fun AppNavigation(
             composable<Add>(deepLinks = listOf(navDeepLink<Add>(basePath = "pacenote://app/add"))) {
                 EditScreen(null, onClose = { controller.navigateUp() })
             }
-            screen<ThemePicker>("theme", R.string.theme_picker)
-            screen<Settings>("settings", R.string.settings)
+            composable<ThemePicker>(deepLinks = listOf(navDeepLink<ThemePicker>(basePath = "pacenote://app/theme"))) {
+                ThemeScreen(onBack = { controller.navigateUp() })
+            }
+            composable<Settings>(deepLinks = listOf(navDeepLink<Settings>(basePath = "pacenote://app/settings"))) {
+                SettingsScreen(onBack = { controller.navigateUp() }, onTheme = { controller.navigate(ThemePicker) })
+            }
             composable<Archive>(deepLinks = listOf(navDeepLink<Archive>(basePath = "pacenote://app/archive"))) {
                 ArchiveScreen(onClose = { controller.navigateUp() })
             }
@@ -121,26 +112,6 @@ private fun AppNavigation(
                     restoreState = true
                 }
             })
-        }
-    }
-}
-
-private inline fun <reified T : Any> NavGraphBuilder.screen(
-    path: String,
-    title: Int,
-    crossinline routineId: (T) -> String = { "" },
-) {
-    composable<T>(deepLinks = listOf(navDeepLink<T>(basePath = "pacenote://app/$path"))) { entry ->
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            BasicText(
-                stringResource(title, routineId(entry.toRoute<T>())),
-                style =
-                    TextStyle(
-                        color = LocalPacenoteColors.current.ink,
-                        fontFamily = PacenoteFonts.zenMaruGothic,
-                        textAlign = TextAlign.Center,
-                    ),
-            )
         }
     }
 }

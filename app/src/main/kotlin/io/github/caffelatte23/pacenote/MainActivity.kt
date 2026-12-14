@@ -4,11 +4,15 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.caffelatte23.pacenote.theme.LocalPacenoteColors
+import io.github.caffelatte23.pacenote.theme.LocalSettings
 import io.github.caffelatte23.pacenote.theme.PacenoteTheme
 
 class MainActivity : ComponentActivity() {
@@ -16,8 +20,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         window.isNavigationBarContrastEnforced = false
+        val repository = (application as PacenoteApplication).container.repository
         setContent {
-            PacenoteTheme {
+            val loaded by repository.settings.values.collectAsStateWithLifecycle(null)
+            val settings = loaded ?: return@setContent
+            PacenoteTheme(settings.theme.palette, settings.autoNight) {
                 val colors = LocalPacenoteColors.current
                 val darkBarIcons = colors.bg.luminance() > colors.ink.luminance()
                 SideEffect {
@@ -26,7 +33,7 @@ class MainActivity : ComponentActivity() {
                         isAppearanceLightNavigationBars = darkBarIcons
                     }
                 }
-                PacenoteApp()
+                CompositionLocalProvider(LocalSettings provides settings) { PacenoteApp() }
             }
         }
     }

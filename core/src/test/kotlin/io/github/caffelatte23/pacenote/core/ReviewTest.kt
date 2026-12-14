@@ -10,6 +10,13 @@ class ReviewTest : SummaryFixture() {
     private val window = ReviewWindow(Period.WEEK, next.plusDays(3), monday, ZoneOffset.UTC)
 
     @Test
+    fun strictToleranceMarksMidweekShortfallLate() {
+        val strict = ReviewWindow(Period.WEEK, first.plusDays(2), monday, ZoneOffset.UTC, LateTolerance.STRICT)
+        val review = strict.reviews(listOf(routine), listOf(week), emptyList(), emptyList()).last()
+        assertEquals(PaceStatus.LATE, review.paces.single().status)
+    }
+
+    @Test
     fun changedGoalUsesPeriodEndAndAverageSkipsEmptyAndOngoingWeeks() {
         val targets = listOf(week, week.copy(effectiveFrom = next, targetCount = 2))
         val logs = listOf(log, log.copy(occurredOn = next))

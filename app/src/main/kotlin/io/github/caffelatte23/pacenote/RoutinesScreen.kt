@@ -44,11 +44,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.caffelatte23.pacenote.core.Pace
 import io.github.caffelatte23.pacenote.core.Period
 import io.github.caffelatte23.pacenote.core.Routine
-import io.github.caffelatte23.pacenote.core.WeekStart
 import io.github.caffelatte23.pacenote.core.paceOn
 import io.github.caffelatte23.pacenote.core.targetOn
+import io.github.caffelatte23.pacenote.data.AppSettings
 import io.github.caffelatte23.pacenote.data.RoutineData
 import io.github.caffelatte23.pacenote.theme.LocalPacenoteColors
+import io.github.caffelatte23.pacenote.theme.LocalSettings
 import io.github.caffelatte23.pacenote.theme.PacenoteFonts
 import io.github.caffelatte23.pacenote.theme.PacenotePalettes
 import kotlinx.coroutines.launch
@@ -65,14 +66,15 @@ internal fun RoutinesScreen(
         today = LocalDate.now()
         onPauseOrDispose {}
     }
-    val week by repository.weekStart.collectAsStateWithLifecycle(WeekStart.MONDAY)
+    val settings = LocalSettings.current
+    val week = settings.weekStart
     val flow =
         remember(today, week) {
             val start = minOf(today.withDayOfMonth(1), Period.WEEK.rangeContaining(today, week).start)
             repository.observe(start..today)
         }
     val data by flow.collectAsStateWithLifecycle(null)
-    val rows = remember(data, today, week) { data?.items(today, week).orEmpty() }
+    val rows = remember(data, today, settings) { data?.items(today, settings).orEmpty() }
     var filter by rememberSaveable { mutableStateOf<Period?>(null) }
     val visible = rows.filter { filter == null || it.period == filter }
     val scope = rememberCoroutineScope()
@@ -119,7 +121,7 @@ internal data class ManageItem(
 
 private fun RoutineData.items(
     today: LocalDate,
-    week: WeekStart,
+    settings: AppSettings,
 ) = routines.filter { it.archivedAt == null }.mapNotNull { routine ->
     val target = routine.targetOn(today, targets) ?: return@mapNotNull null
     val resting =
@@ -132,7 +134,7 @@ private fun RoutineData.items(
         target.targetCount,
         resting.isNotEmpty(),
         resting.maxOfOrNull { it.endOn ?: LocalDate.MAX }?.takeUnless { it == LocalDate.MAX }?.plusDays(1),
-        routine.paceOn(today, week, targets, logs, pauses),
+        routine.paceOn(today, settings.weekStart, targets, logs, pauses, settings.tolerance),
         logs.any { it.routineId == routine.id && it.occurredOn == today },
     )
 }

@@ -25,7 +25,9 @@ class TabTest {
     @Test
     fun switchesFromNowToSummary() {
         val activity = compose.activity
-        compose.onNode(hasText(activity.getString(R.string.now)) and hasClickAction()).assertIsSelected()
+        val now = hasText(activity.getString(R.string.now)) and hasClickAction()
+        compose.waitUntil(5000L) { compose.onAllNodes(now).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(now).assertIsSelected()
         val summary = hasText(activity.getString(R.string.summary))
         compose.onNode(summary and hasClickAction()).performClick().assertIsSelected()
         compose.onNode(summary and !hasClickAction()).assertIsDisplayed()

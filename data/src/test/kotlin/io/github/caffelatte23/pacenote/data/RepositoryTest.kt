@@ -47,6 +47,56 @@ class RepositoryTest {
     fun close() = db.close()
 
     @Test
+    fun onboardingUsesSavedWeekAndKeepsSettings() =
+        runBlocking {
+            assertEquals(
+                false,
+                repo.settings.values
+                    .first()
+                    .onboarded,
+            )
+            repo.settings.save("week_start", "sun")
+            repo.settings.completeOnboarding(listOf(walk))
+            val saved = repo.settings.values.first()
+            assertEquals(true, saved.onboarded)
+            assertEquals(WeekStart.SUNDAY, saved.weekStart)
+            val target =
+                repo
+                    .observe(today..today)
+                    .first()
+                    .targets
+                    .single()
+            assertEquals(Period.WEEK.rangeContaining(today, saved.weekStart).start, target.effectiveFrom)
+        }
+
+    @Test
+    fun settingsKeepOtherKeysAndReplaceTheSameKey() =
+        runBlocking {
+            val defaults = repo.settings.values.first()
+            assertEquals(monday, defaults.weekStart)
+            assertEquals("08:00", defaults.morning.toString())
+            assertEquals(true, defaults.autoNight)
+            assertEquals(true, defaults.notifications)
+            repo.settings.save("week_start", "sun")
+            repo.settings.save("theme", "mint")
+            repo.settings.save("theme", "simple")
+            repo.settings.save("theme_auto_night", "false")
+            repo.settings.save("morning_time", "25:00")
+            assertEquals(
+                defaults.morning,
+                repo.settings.values
+                    .first()
+                    .morning,
+            )
+            repo.settings.save("morning_time", "07:05")
+            val settings = repo.settings.values.first()
+            assertEquals(WeekStart.SUNDAY, settings.weekStart)
+            assertEquals(AppTheme.SIMPLE, settings.theme)
+            assertEquals(false, settings.autoNight)
+            assertEquals("07:05", settings.morning.toString())
+        }
+
+    @Test
     fun movingPastHiddenRowsOnlyChangesTheMovedRoutine() =
         runBlocking {
             val first = repo.saveRoutine(walk, monday)

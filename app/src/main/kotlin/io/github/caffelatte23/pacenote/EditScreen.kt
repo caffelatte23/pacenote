@@ -100,7 +100,13 @@ internal fun EditScreen(
             RoutineActions(routine, data.pauses, repository, onClose)
         }
     }) {
-        repository.saveRoutine(it, repository.weekStart.first(), routine?.id)
+        repository.saveRoutine(
+            it,
+            repository.settings.values
+                .first()
+                .weekStart,
+            routine?.id,
+        )
     }
 }
 

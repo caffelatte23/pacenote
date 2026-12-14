@@ -88,16 +88,16 @@ class PacenoteRepository internal constructor(
     val settings = Settings()
 
     inner class Settings internal constructor() {
-        fun setting(key: String): Flow<String?> = dao.settings().map { rows -> rows.find { it.key == key }?.value }
+        val values = dao.settings().map { rows -> AppSettings(rows.associate { it.key to it.value }) }
 
-        suspend fun saveSetting(
+        suspend fun save(
             key: String,
             value: String,
         ) = write { time -> dao.save(SettingEntity(key, value, time.toInstant().toString())) }
 
         suspend fun completeOnboarding(examples: List<RoutineInput>) =
             write { time ->
-                val start = weekStart.first()
+                val start = values.first().weekStart
                 var previous = dao.routines().lastOrNull()?.sortOrder
                 for (example in examples) {
                     val order = sortOrderBetween(previous, null)
@@ -224,11 +224,6 @@ class PacenoteRepository internal constructor(
                     pause.copy(endOn = today.minusDays(1))
                 }
             dao.save(updated.copy(updatedAt = stamp).toEntity())
-        }
-
-    val weekStart: Flow<WeekStart> =
-        dao.settings().map { settings ->
-            if (settings.any { it.key == "week_start" && it.value == "sun" }) WeekStart.SUNDAY else WeekStart.MONDAY
         }
 
     suspend fun moveRoutine(

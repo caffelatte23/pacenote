@@ -42,9 +42,9 @@ import io.github.caffelatte23.pacenote.core.Period
 import io.github.caffelatte23.pacenote.core.Review
 import io.github.caffelatte23.pacenote.core.ReviewWindow
 import io.github.caffelatte23.pacenote.core.UuidV7
-import io.github.caffelatte23.pacenote.core.WeekStart
 import io.github.caffelatte23.pacenote.data.PacenoteRepository
 import io.github.caffelatte23.pacenote.theme.LocalPacenoteColors
+import io.github.caffelatte23.pacenote.theme.LocalSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flowOn
@@ -68,8 +68,11 @@ internal fun SummaryScreen(
             value = LocalDate.now() to ZoneId.systemDefault()
         }
     }
-    // shortcut: Monday and normal tolerance are fixed until settings (#21) are available.
-    val window = remember(period, clock) { ReviewWindow(period, clock.first, WeekStart.MONDAY, clock.second) }
+    val settings = LocalSettings.current
+    val window =
+        remember(period, clock, settings) {
+            ReviewWindow(period, clock.first, settings.weekStart, clock.second, settings.tolerance)
+        }
     Column(modifier.fillMaxSize().padding(horizontal = 20.dp)) {
         SummaryHeader(period) {
             period = it

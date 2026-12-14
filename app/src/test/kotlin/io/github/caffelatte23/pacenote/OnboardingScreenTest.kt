@@ -47,7 +47,12 @@ class OnboardingScreenTest {
         awaitText("いま")
         compose.onNodeWithText("いま").assertIsSelected()
         runBlocking {
-            assertEquals("true", repository.settings.setting("onboarded").first())
+            assertEquals(
+                true,
+                repository.settings.values
+                    .first()
+                    .onboarded,
+            )
             val today = LocalDate.now()
             val data = repository.observe(today..today).first()
             assertEquals(listOf("ジム", "部屋の掃除"), data.routines.map { it.name })
@@ -77,7 +82,7 @@ class OnboardingScreenTest {
     fun completedLaunchSkipsWelcome() {
         awaitText("はじめる")
         val repository = (compose.activity.application as PacenoteApplication).container.repository
-        runBlocking { repository.settings.saveSetting("onboarded", "true") }
+        runBlocking { repository.settings.save("onboarded", "true") }
         compose.activityRule.scenario.close()
         androidx.test.core.app.ActivityScenario.launch(MainActivity::class.java).use {
             awaitText("いま")

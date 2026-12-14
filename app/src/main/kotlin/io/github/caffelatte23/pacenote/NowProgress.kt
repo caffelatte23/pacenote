@@ -35,9 +35,9 @@ import androidx.compose.ui.unit.sp
 import io.github.caffelatte23.pacenote.core.Pace
 import io.github.caffelatte23.pacenote.core.PaceStatus
 import io.github.caffelatte23.pacenote.core.Period
-import io.github.caffelatte23.pacenote.core.WeekStart
 import io.github.caffelatte23.pacenote.core.summary
 import io.github.caffelatte23.pacenote.theme.LocalPacenoteColors
+import io.github.caffelatte23.pacenote.theme.LocalSettings
 import io.github.caffelatte23.pacenote.theme.PacenoteFonts
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -66,8 +66,9 @@ internal fun Label(
     )
 }
 
+@androidx.compose.runtime.Composable
 internal fun Period.remaining(today: LocalDate) =
-    ChronoUnit.DAYS.between(today, rangeContaining(today, WeekStart.MONDAY).endInclusive) + 1
+    ChronoUnit.DAYS.between(today, rangeContaining(today, LocalSettings.current.weekStart).endInclusive) + 1
 
 @androidx.compose.runtime.Composable
 internal fun Ring(
@@ -159,17 +160,27 @@ internal fun PaceBar(
     pace: Pace,
     modifier: Modifier = Modifier,
 ) {
+    PaceBar(pace.adjustedTarget, pace.actual, pace.expected, pace.routine.colorSlot, modifier)
+}
+
+@androidx.compose.runtime.Composable
+internal fun PaceBar(
+    target: Int,
+    actual: Int,
+    expected: Double,
+    slot: Int,
+    modifier: Modifier = Modifier,
+) {
     val colors = LocalPacenoteColors.current
-    val description = stringResource(R.string.now_pace, pace.adjustedTarget, pace.actual, pace.expected)
+    val description = stringResource(R.string.now_pace, target, actual, expected)
     Canvas(modifier.fillMaxWidth().height(16.dp).semantics { contentDescription = description }) {
-        val target = pace.adjustedTarget
-        val marker = size.width * pace.expected.toFloat() / target
+        val marker = size.width * expected.toFloat() / target
         val width = 8.dp.toPx()
         val start = Offset(width / 2, center.y)
         drawLine(colors.track, start, Offset(size.width - start.x, center.y), width, StrokeCap.Round)
-        if (pace.actual > 0) {
-            val end = start.x + (size.width - width) * minOf(pace.actual, target) / target
-            drawLine(colors.pairs[pace.routine.colorSlot].strong, start, Offset(end, center.y), width, StrokeCap.Round)
+        if (actual > 0) {
+            val end = start.x + (size.width - width) * minOf(actual, target) / target
+            drawLine(colors.pairs[slot].strong, start, Offset(end, center.y), width, StrokeCap.Round)
         }
         drawLine(colors.ink, Offset(marker, 0f), Offset(marker, size.height), 2.dp.toPx())
     }
@@ -206,11 +217,12 @@ internal fun ProgressCircle(
     progress: Float,
     color: Color,
     modifier: Modifier = Modifier,
+    track: Color = LocalPacenoteColors.current.track,
+    strokeWidth: androidx.compose.ui.unit.Dp = 8.dp,
 ) {
-    val colors = LocalPacenoteColors.current
     Canvas(modifier) {
-        val stroke = Stroke(8.dp.toPx(), cap = StrokeCap.Round)
-        drawCircle(colors.track, style = stroke)
+        val stroke = Stroke(strokeWidth.toPx(), cap = StrokeCap.Round)
+        drawCircle(track, style = stroke)
         drawArc(
             color,
             RingAngles.TOP_ANGLE,

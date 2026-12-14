@@ -240,4 +240,47 @@
     <string name="manage_up">上に移動</string>
     <string name="manage_down">下に移動</string>
     <string name="manage_drag">%1$sを並べ替え</string>
+    <string name="settings_back">〈 ルーティーン</string>
+    <string name="settings_error">設定を保存できませんでした</string>
+    <string name="settings_appearance">見た目とペース</string>
+    <string name="settings_week">週のはじまり</string>
+    <string name="settings_mon">月曜</string>
+    <string name="settings_sun">日曜</string>
+    <string name="settings_tolerance">遅れの判定</string>
+    <string name="settings_threshold">目安より%1$.1f回以上遅れたら「すこし遅れ」にします</string>
+    <string name="settings_strict">きびしめ</string>
+    <string name="settings_normal">ふつう</string>
+    <string name="settings_loose">ゆるめ</string>
+    <string name="settings_notifications">お知らせ</string>
+    <string name="settings_notify">お知らせを使う</string>
+    <string name="settings_notify_note">オフにすると、すべてのお知らせが止まります</string>
+    <string name="settings_time">朝のお知らせの時刻</string>
+    <string name="settings_time_note">遅れぎみのときだけ、この時刻に1回</string>
+    <string name="settings_data">データ</string>
+    <string name="settings_backup">自動バックアップ</string>
+    <string name="settings_backup_note">Androidの機能でGoogleアカウントに保存されます</string>
+    <string name="settings_export">ファイルに書き出す</string>
+    <string name="settings_import">ファイルから読み込む</string>
+    <string name="theme_peach">ピーチ</string>
+    <string name="theme_mint">ミント</string>
+    <string name="theme_lavender">ラベンダー</string>
+    <string name="theme_night">よる</string>
+    <string name="theme_simple">シンプル</string>
+    <string name="theme_subtitle">選ぶとすぐにアプリ全体の色が変わります</string>
+    <string name="theme_auto">夜は「よる」に切り替える</string>
+    <string name="theme_auto_note">端末のダークモードに合わせます</string>
+    <string name="theme_footer">ルーティーンごとの色も、テーマに合わせたトーンに自動で変わります。どれを選んでも「すこし遅れ／いい調子／できた」の色の意味は同じです。</string>
+    <string name="theme_selected">✓</string>
+    <string name="theme_empty">○</string>
+    <string name="theme_gym">ジム</string>
+    <string name="theme_preview">プレビュー</string>
+    <string name="theme_button">ボタンの色</string>
+    <string name="settings_version">Pacenote バージョン %1$s</string>
+    <string-array name="theme_notes">
+        <item>あたたかく、やさしい</item>
+        <item>すっきり、さわやか</item>
+        <item>おだやかで、落ちついた</item>
+        <item>暗い場所でもまぶしくない</item>
+        <item>色をおさえて、すっきり</item>
+    </string-array>
 </resources>

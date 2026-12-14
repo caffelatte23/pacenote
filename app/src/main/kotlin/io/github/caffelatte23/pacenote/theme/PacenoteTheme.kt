@@ -7,10 +7,15 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
+import io.github.caffelatte23.pacenote.data.AppSettings
 
 @Suppress("ComposeCompositionLocalUsage")
 internal val LocalPacenoteColors =
     staticCompositionLocalOf<PacenoteColors> { error("PacenoteTheme is missing") }
+
+// 日付の区切りと判定基準を全画面で共有する。
+@Suppress("ComposeCompositionLocalUsage")
+internal val LocalSettings = staticCompositionLocalOf<AppSettings> { AppSettings() }
 
 @Composable
 internal fun PacenoteTheme(

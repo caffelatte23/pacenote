@@ -20,6 +20,7 @@ class ReviewWindow(
     val today: LocalDate,
     private val weekStart: WeekStart,
     private val zone: ZoneId,
+    private val tolerance: LateTolerance = LateTolerance.NORMAL,
 ) {
     init {
         require(period != Period.DAY)
@@ -58,6 +59,7 @@ class ReviewWindow(
                             goals[routine.id].orEmpty(),
                             records[routine.id].orEmpty(),
                             breaks[routine.id].orEmpty(),
+                            tolerance,
                         )?.takeIf { it.target.period == period }
                 }
             Review(range, paces, paces.summary(period))
