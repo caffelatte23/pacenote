@@ -47,6 +47,29 @@ class RepositoryTest {
     fun close() = db.close()
 
     @Test
+    fun onboardingUsesSavedWeekAndKeepsSettings() =
+        runBlocking {
+            assertEquals(
+                false,
+                repo.settings.values
+                    .first()
+                    .onboarded,
+            )
+            repo.settings.save("week_start", "sun")
+            repo.settings.completeOnboarding(listOf(walk))
+            val saved = repo.settings.values.first()
+            assertEquals(true, saved.onboarded)
+            assertEquals(WeekStart.SUNDAY, saved.weekStart)
+            val target =
+                repo
+                    .observe(today..today)
+                    .first()
+                    .targets
+                    .single()
+            assertEquals(Period.WEEK.rangeContaining(today, saved.weekStart).start, target.effectiveFrom)
+        }
+
+    @Test
     fun settingsKeepOtherKeysAndReplaceTheSameKey() =
         runBlocking {
             val defaults = repo.settings.values.first()

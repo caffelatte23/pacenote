@@ -12,8 +12,12 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
+class ReturningApplication : PacenoteApplication() {
+    override val skipOnboarding = true
+}
+
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35])
+@Config(sdk = [35], application = ReturningApplication::class)
 class TabTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()

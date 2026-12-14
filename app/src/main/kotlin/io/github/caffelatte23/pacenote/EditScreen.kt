@@ -62,7 +62,7 @@ private fun Period.defaultCount(): Int =
     }
 
 private const val WEEKLY = 3
-private val Morning = LocalTime.of(8, 0)
+internal val Morning = LocalTime.of(8, 0)
 private val Evening = LocalTime.of(19, 0)
 
 @Composable
@@ -70,6 +70,7 @@ internal fun EditScreen(
     routineId: String?,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    onSaveComplete: () -> Unit = onClose,
 ) {
     val repository = (LocalContext.current.applicationContext as PacenoteApplication).container.repository
     val today = remember { LocalDate.now() }
@@ -94,12 +95,18 @@ internal fun EditScreen(
             target?.period ?: Period.WEEK,
             target?.targetCount ?: 2,
         )
-    EditForm(initial, routine == null, onClose, modifier, actions = {
+    EditForm(initial, routine == null, onClose, modifier, onSaveComplete = onSaveComplete, actions = {
         if (routine != null && routine.archivedAt == null) {
             RoutineActions(routine, data.pauses, repository, onClose)
         }
     }) {
-        repository.saveRoutine(it, repository.weekStart.first(), routine?.id)
+        repository.saveRoutine(
+            it,
+            repository.settings.values
+                .first()
+                .weekStart,
+            routine?.id,
+        )
     }
 }
 
@@ -109,6 +116,7 @@ private fun EditForm(
     creating: Boolean,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    onSaveComplete: () -> Unit = onClose,
     actions: @Composable () -> Unit = {},
     save: suspend (RoutineInput) -> Unit,
 ) {
@@ -140,7 +148,7 @@ private fun EditForm(
                 scope.launch {
                     try {
                         save(RoutineInput(name, slot, days, reminder, initial.sortOrder, period, count))
-                        onClose()
+                        onSaveComplete()
                     } catch (_: SQLiteException) {
                         saving = false
                         error = R.string.edit_failed

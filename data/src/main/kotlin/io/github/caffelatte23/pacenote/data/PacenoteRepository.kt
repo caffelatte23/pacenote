@@ -85,6 +85,29 @@ class PacenoteRepository internal constructor(
 ) {
     private val dao = db.dao()
 
+    val settings = Settings()
+
+    inner class Settings internal constructor() {
+        val values = dao.settings().map { rows -> AppSettings(rows.associate { it.key to it.value }) }
+
+        suspend fun save(
+            key: String,
+            value: String,
+        ) = write { time -> dao.save(SettingEntity(key, value, time.toInstant().toString())) }
+
+        suspend fun completeOnboarding(examples: List<RoutineInput>) =
+            write { time ->
+                val start = values.first().weekStart
+                var previous = dao.routines().lastOrNull()?.sortOrder
+                for (example in examples) {
+                    val order = sortOrderBetween(previous, null)
+                    saveRoutine(example.copy(sortOrder = order), start, null, time)
+                    previous = order
+                }
+                dao.save(SettingEntity("onboarded", "true", time.toInstant().toString()))
+            }
+    }
+
     fun observe(
         range: ClosedRange<LocalDate>,
         id: String? = null,
@@ -116,40 +139,44 @@ class PacenoteRepository internal constructor(
     private suspend fun <T> write(block: suspend (OffsetDateTime) -> T): T =
         db.withTransaction { block(now()) }.also { afterWrite() }
 
-    private suspend fun routine(id: UuidV7) = requireNotNull(dao.routine(id.value.toString())).toCore()
-
     suspend fun saveRoutine(
         input: RoutineInput,
         weekStart: WeekStart,
         id: UuidV7? = null,
-    ): UuidV7 =
-        write { time ->
-            val old = id?.let { routine(it) }
-            val stamp = time.toInstant()
-            val key = id ?: uuidV7(stamp, random)
-            val row =
-                Routine(
-                    key,
-                    input.name,
-                    input.colorSlot,
-                    input.preferredDays,
-                    input.reminder,
-                    input.sortOrder,
-                    old?.createdAt ?: time,
-                    stamp,
-                    old?.archivedAt,
-                ).toEntity()
-            if (old == null) dao.insert(row) else dao.save(row)
-            val today = time.toLocalDate()
-            val current = old?.targetOn(today, dao.targets(row.id).first().map { it.toCore() })
-            if (current?.period != input.period || current.targetCount != input.targetCount) {
-                val start = input.period.rangeContaining(today, weekStart).start
-                val target = Target(uuidV7(stamp, random), key, input.period, input.targetCount, start, stamp)
-                dao.retireTargets(row.id, start.toString(), stamp.toString())
-                dao.save(target.toEntity())
-            }
-            key
+    ): UuidV7 = write { time -> saveRoutine(input, weekStart, id, time) }
+
+    private suspend fun saveRoutine(
+        input: RoutineInput,
+        weekStart: WeekStart,
+        id: UuidV7?,
+        time: OffsetDateTime,
+    ): UuidV7 {
+        val old = id?.let { dao.requireRoutine(it) }
+        val stamp = time.toInstant()
+        val key = id ?: uuidV7(stamp, random)
+        val row =
+            Routine(
+                key,
+                input.name,
+                input.colorSlot,
+                input.preferredDays,
+                input.reminder,
+                input.sortOrder,
+                old?.createdAt ?: time,
+                stamp,
+                old?.archivedAt,
+            ).toEntity()
+        if (old == null) dao.insert(row) else dao.save(row)
+        val today = time.toLocalDate()
+        val current = old?.targetOn(today, dao.targets(row.id).first().map { it.toCore() })
+        if (current?.period != input.period || current.targetCount != input.targetCount) {
+            val start = input.period.rangeContaining(today, weekStart).start
+            val target = Target(uuidV7(stamp, random), key, input.period, input.targetCount, start, stamp)
+            dao.retireTargets(row.id, start.toString(), stamp.toString())
+            dao.save(target.toEntity())
         }
+        return key
+    }
 
     suspend fun addLog(
         id: UuidV7,
@@ -159,7 +186,7 @@ class PacenoteRepository internal constructor(
         write { time ->
             val today = time.toLocalDate()
             require(date == null || date <= today)
-            routine(id)
+            dao.requireRoutine(id)
             val stamp = time.toInstant()
             val key = uuidV7(stamp, random)
             dao.insert(Log(key, id, date ?: today, time, source, stamp).toEntity())
@@ -177,7 +204,7 @@ class PacenoteRepository internal constructor(
         end: LocalDate? = null,
     ): UuidV7 =
         write { time ->
-            routine(id)
+            dao.requireRoutine(id)
             val stamp = time.toInstant()
             val key = uuidV7(stamp, random)
             dao.insert(Pause(key, id, start, end, stamp).toEntity())
@@ -199,18 +226,6 @@ class PacenoteRepository internal constructor(
             dao.save(updated.copy(updatedAt = stamp).toEntity())
         }
 
-    val settings = Settings()
-    val weekStart = settings.values.map { it.weekStart }
-
-    inner class Settings internal constructor() {
-        val values = dao.settings().map { rows -> AppSettings(rows.associate { it.key to it.value }) }
-
-        suspend fun save(
-            key: String,
-            value: String,
-        ) = write { time -> dao.save(SettingEntity(key, value, time.toInstant().toString())) }
-    }
-
     suspend fun moveRoutine(
         id: UuidV7,
         anchor: UuidV7,
@@ -222,7 +237,7 @@ class PacenoteRepository internal constructor(
             // Include hidden groups so the new key stays unique when a routine changes frequency.
             val slot = if (after) index + 1 else index
             val key = sortOrderBetween(rows.getOrNull(slot - 1)?.sortOrder, rows.getOrNull(slot)?.sortOrder)
-            dao.save(routine(id).copy(sortOrder = key, updatedAt = time.toInstant()).toEntity())
+            dao.save(dao.requireRoutine(id).copy(sortOrder = key, updatedAt = time.toInstant()).toEntity())
         }
     }
 
@@ -253,6 +268,8 @@ class PacenoteRepository internal constructor(
         archived: Boolean,
     ) = write { time ->
         val stamp = time.toInstant()
-        dao.save(routine(id).copy(archivedAt = if (archived) stamp else null, updatedAt = stamp).toEntity())
+        dao.save(dao.requireRoutine(id).copy(archivedAt = if (archived) stamp else null, updatedAt = stamp).toEntity())
     }
 }
+
+private suspend fun PacenoteDao.requireRoutine(id: UuidV7) = requireNotNull(routine(id.value.toString())).toCore()

@@ -153,7 +153,6 @@
     <string name="archive_remove">削除する</string>
     <string name="archive_restored">%1$sを戻しました</string>
     <string name="archive_deleted">%1$sを削除しました</string>
-    <string name="onboarding">ようこそ</string>
 
     <string name="now_date">M月d日（E）</string>
     <string name="now_hello">今日も\nマイペースで。</string>
@@ -186,13 +185,33 @@
     <string name="now_examples">例から選ぶ</string>
     <string name="now_error">記録を更新できませんでした</string>
     <string name="now_check">✓</string>
-    <string-array name="now_examples">
-        <item>ジム 週2回</item>
-        <item>読書 週3回</item>
-        <item>ストレッチ 毎日</item>
-        <item>部屋の掃除 月2回</item>
-        <item>家計簿 月2回</item>
-    </string-array>
+    <string name="example_gym">ジム</string>
+    <string name="example_run">ランニング</string>
+    <string name="example_read">読書</string>
+    <string name="example_cook">自炊</string>
+    <string name="example_clean">部屋の掃除</string>
+    <string name="example_call">家族に電話</string>
+    <string name="example_stretch">ストレッチ</string>
+    <string name="example_budget">家計簿 月2回</string>
+    <string name="example_label">%1$s %2$s</string>
+    <string name="intro_step">3ステップ中 %1$d 番目</string>
+    <string name="intro_title">毎日じゃなくて、\nいい。</string>
+    <string name="intro_body">「週に3回」「月に2回」のような、ゆるい目標で続けるためのアプリです。今日の時点の目安と比べて、遅れぎみのときだけ教えてくれます。</string>
+    <string name="intro_hint">黒い線が「今日までの目安」。線より右なら大丈夫</string>
+    <string name="intro_start">はじめる</string>
+    <string name="intro_choose">まずは、続けたいことを\n選んでみましょう</string>
+    <string name="intro_edit">あとから名前や回数を変えられます</string>
+    <string name="intro_custom">＋ 自分で作る</string>
+    <string name="intro_none">1つ以上選んでください</string>
+    <string name="intro_next">%1$dつで始める</string>
+    <string name="intro_checked">✓</string>
+    <string name="intro_notice">遅れぎみのときだけ、\n朝にお知らせします</string>
+    <string name="intro_permission">順調なあいだは何も届きません。お知らせを使うには、許可が必要です。</string>
+    <string name="intro_time">Pacenote · 8:00</string>
+    <string name="intro_sample">ジムと自炊が、すこしゆっくりめです</string>
+    <string name="intro_days">今週はあと4日あります</string>
+    <string name="intro_allow">お知らせを許可する</string>
+    <string name="intro_later">あとで</string>
 
     <string name="manage_count">%1$dつ続けています</string>
     <string name="manage_add">＋ 追加</string>

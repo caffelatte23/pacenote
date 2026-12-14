@@ -10,6 +10,7 @@ enum class AppTheme { PEACH, MINT, LAVENDER, NIGHT, SIMPLE }
 class AppSettings(
     values: Map<String, String> = emptyMap(),
 ) {
+    val onboarded = values["onboarded"] == "true"
     val weekStart = if (values["week_start"] == "sun") WeekStart.SUNDAY else WeekStart.MONDAY
     val tolerance =
         LateTolerance.entries.find { it.name.lowercase() == values["late_tolerance"] } ?: LateTolerance.NORMAL

@@ -24,7 +24,7 @@ import org.robolectric.annotation.Config
 import java.time.LocalDate
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], application = PacenoteApplication::class)
+@Config(sdk = [35], application = ReturningApplication::class)
 class SettingsScreenTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()

@@ -1,20 +1,15 @@
 package io.github.caffelatte23.pacenote
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -22,7 +17,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import io.github.caffelatte23.pacenote.theme.LocalPacenoteColors
-import io.github.caffelatte23.pacenote.theme.PacenoteFonts
+import io.github.caffelatte23.pacenote.theme.LocalSettings
 import kotlinx.serialization.Serializable
 
 @Serializable internal data object Now
@@ -51,11 +46,22 @@ import kotlinx.serialization.Serializable
 
 @Composable
 internal fun PacenoteApp(modifier: Modifier = Modifier) {
+    val app = LocalContext.current.applicationContext as PacenoteApplication
+    val onboarded = LocalSettings.current.onboarded
+    val initial = remember { if (app.skipOnboarding || onboarded) Now else Onboarding }
+    AppNavigation(initial, modifier)
+}
+
+@Composable
+private fun AppNavigation(
+    initial: Any,
+    modifier: Modifier = Modifier,
+) {
     val controller = rememberNavController()
     val entry by controller.currentBackStackEntryAsState()
     val selected = tabs.find { entry?.destination?.hasRoute(it.route::class) == true }
     Column(modifier.fillMaxSize().background(LocalPacenoteColors.current.bg)) {
-        NavHost(controller, startDestination = Now, modifier = Modifier.weight(1f).safeDrawingPadding()) {
+        NavHost(controller, startDestination = initial, modifier = Modifier.weight(1f).safeDrawingPadding()) {
             composable<Now>(deepLinks = listOf(navDeepLink<Now>(basePath = "pacenote://app/now"))) {
                 NowScreen(
                     onDetail = { controller.navigate(Detail(it.value.toString())) },
@@ -87,7 +93,16 @@ internal fun PacenoteApp(modifier: Modifier = Modifier) {
             composable<Archive>(deepLinks = listOf(navDeepLink<Archive>(basePath = "pacenote://app/archive"))) {
                 ArchiveScreen(onClose = { controller.navigateUp() })
             }
-            screen<Onboarding>("onboarding", R.string.onboarding)
+            composable<Onboarding>(
+                deepLinks = listOf(navDeepLink<Onboarding>(basePath = "pacenote://app/onboarding")),
+            ) {
+                OnboardingScreen(onDone = {
+                    controller.navigate(Now) {
+                        popUpTo<Onboarding> { inclusive = true }
+                        launchSingleTop = true
+                    }
+                })
+            }
         }
         if (selected != null) {
             BottomTabs(selected, onSelect = { tab ->
@@ -97,26 +112,6 @@ internal fun PacenoteApp(modifier: Modifier = Modifier) {
                     restoreState = true
                 }
             })
-        }
-    }
-}
-
-private inline fun <reified T : Any> NavGraphBuilder.screen(
-    path: String,
-    title: Int,
-    crossinline routineId: (T) -> String = { "" },
-) {
-    composable<T>(deepLinks = listOf(navDeepLink<T>(basePath = "pacenote://app/$path"))) { entry ->
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            BasicText(
-                stringResource(title, routineId(entry.toRoute<T>())),
-                style =
-                    TextStyle(
-                        color = LocalPacenoteColors.current.ink,
-                        fontFamily = PacenoteFonts.zenMaruGothic,
-                        textAlign = TextAlign.Center,
-                    ),
-            )
         }
     }
 }
