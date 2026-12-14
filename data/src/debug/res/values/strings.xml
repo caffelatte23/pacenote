@@ -1,0 +1,12 @@
+<resources>
+    <string name="sample_stretch">ストレッチ</string>
+    <string name="sample_diary">日記</string>
+    <string name="sample_gym">ジム</string>
+    <string name="sample_run">ランニング</string>
+    <string name="sample_read">読書 30分</string>
+    <string name="sample_cook">自炊</string>
+    <string name="sample_clean">部屋の掃除</string>
+    <string name="sample_call">実家に電話</string>
+    <string name="sample_budget">家計簿をつける</string>
+    <string name="sample_yoga">ヨガ</string>
+</resources>
