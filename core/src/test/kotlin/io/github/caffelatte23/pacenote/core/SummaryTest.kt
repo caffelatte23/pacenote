@@ -2,6 +2,8 @@ package io.github.caffelatte23.pacenote.core
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -42,6 +44,27 @@ class SummaryTest {
         assertEquals(emptyList<Routine>(), listOfNotNull(pace).morningReminders(today, emptyMap()))
     }
 
+    @ParameterizedTest
+    @CsvSource(
+        "WEEK, MONDAY, 2024-01-07",
+        "WEEK, SUNDAY, 2024-01-13",
+        "MONTH, MONDAY, 2024-01-31",
+        "MONTH, MONDAY, 2024-02-29",
+        "MONTH, MONDAY, 2024-04-30",
+        "MONTH, MONDAY, 2025-02-28",
+    )
+    fun countsLogsOnEachSideOfPeriodEnd(
+        period: Period,
+        weekStart: WeekStart,
+        last: LocalDate,
+    ) {
+        val next = last.plusDays(1)
+        val targets = listOf(week.copy(period = period))
+        val logs = listOf(log.copy(occurredOn = last), log.copy(occurredOn = next), log.copy(occurredOn = next))
+        assertEquals(1, routine.paceOn(last, weekStart, targets, logs)?.actual)
+        assertEquals(2, routine.paceOn(next, weekStart, targets, logs)?.actual)
+    }
+
     @Test
     fun previousLeapMonthUsesItsOwnTargetAndLastDay() {
         val march = first.plusMonths(2)
@@ -50,6 +73,21 @@ class SummaryTest {
         val previous = routine.paceOn(march.minusDays(1), monday, history, logs)
         assertEquals(PeriodSummary(0, 1, 0.0), listOfNotNull(previous).summary(Period.MONTH))
         assertEquals(PeriodSummary(0, 0, null), listOfNotNull(previous).summary(Period.WEEK))
+    }
+
+    @Test
+    fun midweekIncreasePreservesPreviousCompletionAndStreak() {
+        val next = first.plusWeeks(1)
+        val today = next.plusDays(3)
+        val edit = today.atStartOfDay(ZoneOffset.UTC).toInstant()
+        val history = listOf(week, week.copy(effectiveFrom = next, targetCount = 2, updatedAt = edit))
+        val logs = listOf(log, log.copy(occurredOn = next))
+        val previous = routine.paceOn(next.minusDays(1), monday, history, logs)
+        val current = routine.paceOn(next, monday, history, logs)
+        assertEquals(PeriodSummary(1, 0, 1.0), listOfNotNull(previous).summary(Period.WEEK))
+        assertEquals(PeriodSummary(1, -1, 0.5), listOfNotNull(current).summary(Period.WEEK))
+        assertEquals(1, routine.streakOn(next, monday, history, logs))
+        assertEquals(2, routine.streakOn(today, monday, history, logs + log.copy(occurredOn = today)))
     }
 
     @Test
