@@ -42,9 +42,6 @@
     <string name="detail_checked">%1$d✓</string>
     <string name="detail_bar">%1$d月%2$d日から、%3$d回、%4$s</string>
     <string name="detail_excluded">対象外</string>
-    <string name="edit">ルーティーンの編集\n%1$s</string>
-    <string name="add">ルーティーンの追加</string>
-    <string name="detail">ルーティーン詳細\n%1$s</string>
     <string name="edit_edit">ルーティーンを編集</string>
     <string name="edit_add">新しいルーティーン</string>
     <string name="edit_cancel">キャンセル</string>
