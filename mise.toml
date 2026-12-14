@@ -18,6 +18,10 @@ run = "gradlew check"
 description = "ktlint で整形する（Spotless 経由）"
 run = "gradlew spotlessApply"
 
+[tasks.e2e]
+description = "接続した実機で主要な操作の流れを検証する"
+run = "gradlew connectedDebugAndroidTest"
+
 [tasks.install]
 description = "実機にデバッグビルドを入れて起動する"
 run = [

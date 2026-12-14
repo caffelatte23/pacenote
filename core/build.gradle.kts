@@ -1,4 +1,5 @@
 plugins {
+    alias(libs.plugins.kover)
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.android.lint)
 }
@@ -6,15 +7,19 @@ plugins {
 dependencies {
     implementation(libs.coroutines.core)
 
-    testImplementation(platform(libs.junit.bom))
-    testImplementation(libs.junit.jupiter)
-    testRuntimeOnly(libs.junit.platform.launcher)
-}
-
-tasks.test {
-    useJUnitPlatform()
+    testImplementation(libs.junit4)
 }
 
 lint {
     warningsAsErrors = true
+}
+
+kover {
+    reports {
+        verify {
+            rule {
+                minBound(98)
+            }
+        }
+    }
 }

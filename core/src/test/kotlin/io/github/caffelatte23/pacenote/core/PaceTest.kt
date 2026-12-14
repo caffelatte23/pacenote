@@ -1,8 +1,8 @@
 package io.github.caffelatte23.pacenote.core
 
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNull
-import org.junit.jupiter.api.Test
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -28,7 +28,7 @@ class PaceTest {
         assertEquals(15, pace.activeDays)
         assertEquals(1, pace.elapsedDays)
         assertEquals(3, pace.adjustedTarget)
-        assertEquals(0.2, pace.expected)
+        assertEquals(0.2, pace.expected, 0.0)
         assertEquals(0, late.paceOn(today, monday, listOf(month), listOf(log))?.actual)
         assertEquals(1, late.paceOn(today, monday, listOf(month.copy(targetCount = 1)))?.adjustedTarget)
     }
