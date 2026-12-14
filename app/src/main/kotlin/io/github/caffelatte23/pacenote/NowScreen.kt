@@ -36,7 +36,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -288,7 +287,11 @@ private fun EmptyNow(onAdd: () -> Unit) {
         )
         Heading(R.string.now_examples)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            stringArrayResource(R.array.now_examples).forEachIndexed { index, example ->
+            val shared =
+                listOf(Example.GYM, Example.READ, Example.STRETCH, Example.CLEAN).map {
+                    stringResource(R.string.example_label, stringResource(it.title), it.frequency())
+                }
+            (shared + stringResource(R.string.example_budget)).forEachIndexed { index, example ->
                 Label(
                     example,
                     Modifier
