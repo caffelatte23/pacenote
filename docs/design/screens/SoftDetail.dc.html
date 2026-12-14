@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ルーティーン詳細（やわらか）</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&amp;family=Nunito:wght@700;800&amp;display=swap">
+<style>
+body{margin:0}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; background: {{t.bg}}; color: {{t.ink}}; font-family: 'Zen Maru Gothic', sans-serif; overflow: hidden; display: flex; flex-direction: column">
+  <div aria-hidden="true" style="position: absolute; top: -80px; right: -60px; width: 220px; height: 220px; border-radius: 50%; background: {{t.soft}}"></div>
+
+  <div style="position: relative; height: 56px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 8px">
+    <a href="SoftMain.dc.html" style="min-height: 44px; display: flex; align-items: center; gap: 2px; padding: 0 8px; font-size: 15px; color: {{t.ink}}; text-decoration: none">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+      いま
+    </a>
+    <a href="SoftEdit.dc.html" style="min-height: 44px; display: flex; align-items: center; padding: 0 14px; font-size: 15px; font-weight: 700; color: {{t.accentStrong}}; text-decoration: none">編集</a>
+  </div>
+
+  <div style="position: relative; flex: 1; overflow-y: auto; padding: 4px 20px 28px; display: flex; flex-direction: column; gap: 20px">
+
+    <div style="display: flex; align-items: center; gap: 14px">
+      <span style="width: 52px; height: 52px; border-radius: 50%; background: {{t.soft}}; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700">ジ</span>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <h1 style="margin: 0; font-size: 24px; font-weight: 700">ジム</h1>
+        <span style="font-size: 13px; color: {{t.muted}}">週3回 · やりやすい曜日 月・水・金</span>
+      </div>
+    </div>
+
+    <div style="background: {{t.surface}}; border-radius: 26px; box-shadow: {{t.shadow}}; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; align-items: center; gap: 16px">
+        <div style="position: relative; width: 92px; height: 92px; flex-shrink: 0">
+          <svg width="92" height="92" viewBox="0 0 92 92" role="img" aria-label="今週 {{weekCount}}/3回">
+            <circle cx="46" cy="46" r="38" fill="none" stroke="{{t.track}}" stroke-width="10"></circle>
+            <circle cx="46" cy="46" r="38" fill="none" stroke="{{t.tone}}" stroke-width="10" stroke-linecap="round" stroke-dasharray="{{ringDash}}" transform="rotate(-90 46 46)"></circle>
+          </svg>
+          <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center">
+            <span style="font-family: 'Nunito', sans-serif; font-size: 26px; font-weight: 800; line-height: 1">{{weekCount}}</span>
+            <span style="font-size: 11px; color: {{t.muted}}">/ 3回</span>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 12px; color: {{t.muted}}">今週 · あと4日</span>
+          <span style="{{pillStyle}}">{{pill}}</span>
+          <span style="font-size: 13px; line-height: 1.6">{{hint}}</span>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+        <sc-for list="{{weekDots}}" as="w" hint-placeholder-count="7">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+            <span style="font-size: 11px; color: {{t.muted}}">{{w.label}}</span>
+            <span role="img" aria-label="{{w.aria}}" style="{{w.style}}"></span>
+          </div>
+        </sc-for>
+      </div>
+      <button onClick="{{logToday}}" style="height: 52px; border: none; border-radius: 26px; background: {{t.accentStrong}}; color: {{t.accentOn}}; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+        {{logLabel}}
+      </button>
+    </div>
+
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: baseline; justify-content: space-between">
+        <h2 style="margin: 0; font-size: 15px; font-weight: 700">2026年11月</h2>
+        <span style="font-size: 12px; color: {{t.muted}}">日付をタップで記録・取消</span>
+      </div>
+      <div style="background: {{t.surface}}; border-radius: 24px; box-shadow: {{t.shadow}}; padding: 14px; display: flex; flex-direction: column; gap: 6px">
+        <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+          <span style="font-size: 11px; color: {{t.muted}}; text-align: center">月</span>
+          <span style="font-size: 11px; color: {{t.muted}}; text-align: center">火</span>
+          <span style="font-size: 11px; color: {{t.muted}}; text-align: center">水</span>
+          <span style="font-size: 11px; color: {{t.muted}}; text-align: center">木</span>
+          <span style="font-size: 11px; color: {{t.muted}}; text-align: center">金</span>
+          <span style="font-size: 11px; color: {{t.muted}}; text-align: center">土</span>
+          <span style="font-size: 11px; color: {{t.muted}}; text-align: center">日</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+          <sc-for list="{{cal}}" as="c" hint-placeholder-count="36">
+            <sc-if value="{{c.blank}}" hint-placeholder-val="{{ false }}">
+              <span style="height: 44px"></span>
+            </sc-if>
+            <sc-if value="{{c.real}}" hint-placeholder-val="{{ true }}">
+              <button onClick="{{c.toggle}}" disabled="{{c.future}}" aria-pressed="{{c.on}}" aria-label="{{c.aria}}" style="{{c.style}}">{{c.n}}</button>
+            </sc-if>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 15px; font-weight: 700">これまで</h2>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <div style="background: {{t.surface}}; border-radius: 18px; box-shadow: {{t.shadow}}; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-family: 'Nunito', sans-serif; font-size: 22px; font-weight: 800">6<span style="font-size: 13px; color: {{t.muted}}">/8週</span></span>
+          <span style="font-size: 11px; color: {{t.muted}}">目標を達成</span>
+        </div>
+        <div style="background: {{t.surface}}; border-radius: 18px; box-shadow: {{t.shadow}}; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-family: 'Nunito', sans-serif; font-size: 22px; font-weight: 800">3<span style="font-size: 13px; color: {{t.muted}}">週</span></span>
+          <span style="font-size: 11px; color: {{t.muted}}">つづけて達成</span>
+        </div>
+        <div style="background: {{t.surface}}; border-radius: 18px; box-shadow: {{t.shadow}}; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-family: 'Nunito', sans-serif; font-size: 22px; font-weight: 800">{{totalCount}}<span style="font-size: 13px; color: {{t.muted}}">回</span></span>
+          <span style="font-size: 11px; color: {{t.muted}}">ぜんぶで</span>
+        </div>
+      </div>
+      <div style="background: {{t.surface}}; border-radius: 24px; box-shadow: {{t.shadow}}; padding: 18px 16px 14px; display: flex; flex-direction: column; gap: 8px">
+        <div style="position: relative; height: 96px; display: flex; align-items: flex-end; gap: 8px">
+          <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 75%; border-top: 1.5px dashed {{t.muted}}"></div>
+          <span style="position: absolute; right: 0; bottom: 75%; transform: translateY(-4px); font-size: 11px; color: {{t.muted}}; background: {{t.surface}}; padding-left: 4px">目標 3</span>
+          <sc-for list="{{weeks}}" as="w" hint-placeholder-count="9">
+            <div role="img" aria-label="{{w.aria}}" style="flex: 1; border-radius: 8px; background: {{w.bg}}; height: {{w.h}}"></div>
+          </sc-for>
+        </div>
+        <div style="display: flex; gap: 8px">
+          <sc-for list="{{weeks}}" as="w" hint-placeholder-count="9">
+            <span style="flex: 1; font-size: 11px; color: {{t.muted}}; text-align: center; white-space: nowrap">{{w.label}}</span>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <a href="SoftPause.dc.html" style="align-self: center; min-height: 44px; display: flex; align-items: center; gap: 6px; font-size: 13px; color: {{t.muted}}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg>
+      しばらくお休みする
+    </a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { logs: { 2: true, 4: true, 7: true, 10: true, 12: true, 14: true } };
+  }
+  renderVals() {
+    const t = { bg: '#FAF6F1', surface: '#FFFFFF', ink: '#3A3440', muted: '#6E6676', track: '#F0EAE3', accentStrong: '#B5502F', accentOn: '#FFFFFF', check: '#D9D0C6', shadow: '0 4px 18px rgba(120, 90, 60, 0.08)', soft: '#FDE3DA', tone: '#E07A5F', histCurrent: '#F3D2C6', lateBg: '#FBE5DC', lateFg: '#9C4A2E', okBg: '#E0F1E8', okFg: '#2F7356', doneBg: '#FCEFD2', doneFg: '#7A5612' };
+    const logs = this.state.logs;
+    const TODAY = 19;
+    const toggle = (n) => () => this.setState({ logs: Object.assign({}, this.state.logs, { [n]: !this.state.logs[n] }) });
+    const weekDays = [16, 17, 18, 19, 20, 21, 22];
+    const weekCount = weekDays.filter((n) => logs[n]).length;
+    const names = ['月', '火', '水', '木', '金', '土', '日'];
+    const weekDots = weekDays.map((n, i) => {
+      const on = !!logs[n], isToday = n === TODAY, future = n > TODAY;
+      let style = 'width: 28px; height: 28px; border-radius: 50%; box-sizing: border-box; ';
+      if (on) style += 'background: ' + t.tone;
+      else if (isToday) style += 'border: 2px solid ' + t.ink + '; background: ' + t.surface;
+      else if (future) style += 'border: 1.5px dashed ' + t.check + '; background: ' + t.surface;
+      else style += 'background: ' + t.track;
+      return { label: names[i], style: style, aria: names[i] + '曜 ' + (on ? '記録あり' : (future ? 'これから' : '記録なし')) };
+    });
+    const exp = 3 * 4 / 7;
+    const st = weekCount >= 3 ? 'done' : (exp - weekCount >= 0.6 ? 'late' : 'ok');
+    const pillBase = 'align-self: flex-start; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; ';
+    const PILL = {
+      late: ['すこし遅れ', pillBase + 'background: ' + t.lateBg + '; color: ' + t.lateFg, '水曜か金曜に行けると、ちょうどいいペースです'],
+      ok: ['いい調子', pillBase + 'background: ' + t.okBg + '; color: ' + t.okFg, 'このままのペースで大丈夫'],
+      done: ['できた', pillBase + 'background: ' + t.doneBg + '; color: ' + t.doneFg, '今週の目標はできました']
+    };
+    const cal = [];
+    for (let i = 0; i < 6; i++) cal.push({ blank: true, real: false });
+    for (let n = 1; n <= 30; n++) {
+      const on = !!logs[n], future = n > TODAY, isToday = n === TODAY;
+      let style = 'height: 44px; border-radius: 50%; font-family: \'Nunito\', sans-serif; font-size: 14px; display: flex; align-items: center; justify-content: center; ';
+      if (on) style += 'border: none; background: ' + t.tone + '; color: #FFFFFF; font-weight: 800; cursor: pointer';
+      else if (isToday) style += 'border: 2px solid ' + t.ink + '; background: ' + t.surface + '; color: ' + t.ink + '; font-weight: 800; cursor: pointer';
+      else if (future) style += 'border: none; background: transparent; color: #B4ADB8';
+      else style += 'border: none; background: transparent; color: ' + t.ink + '; cursor: pointer';
+      cal.push({ blank: false, real: true, n: n, on: on, future: future, style: style, toggle: toggle(n), aria: '11月' + n + '日' + (on ? ' 記録あり、タップで取消' : (future ? '' : ' タップで記録')) });
+    }
+    const past = [['9/21', 3], ['9/28', 4], ['10/5', 1], ['10/12', 3], ['10/19', 2], ['10/26', 3], ['11/2', 3], ['11/9', 3]];
+    const weeks = past.map((p, i) => ({ label: (i === 0 || p[0].split('/')[0] !== past[Math.max(i - 1, 0)][0].split('/')[0]) ? p[0] : p[0].split('/')[1], h: (p[1] / 4 * 100) + '%', bg: p[1] >= 3 ? t.tone : t.soft, aria: p[0] + 'の週 ' + p[1] + '回' + (p[1] >= 3 ? ' 達成' : '') }));
+    weeks.push({ label: '今週', h: Math.max(weekCount / 4 * 100, 4) + '%', bg: t.histCurrent, aria: '今週 ' + weekCount + '回（進行中）' });
+    const C = 2 * Math.PI * 38;
+    const todayOn = !!logs[TODAY];
+    return {
+      t: t, weekCount: weekCount, weekDots: weekDots, cal: cal, weeks: weeks,
+      pill: PILL[st][0], pillStyle: PILL[st][1], hint: PILL[st][2],
+      ringDash: (C * Math.min(weekCount, 3) / 3).toFixed(1) + ' 999',
+      totalCount: 22 + weekCount,
+      logToday: toggle(TODAY),
+      logLabel: todayOn ? '今日の記録を取り消す' : '今日の分を記録'
+    };
+  }
+}
+</script>
+</body>
+</html>

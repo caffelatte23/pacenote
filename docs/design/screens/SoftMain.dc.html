@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>いま（やわらか）</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&amp;family=Nunito:wght@700;800&amp;display=swap">
+<style>
+body{margin:0}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; background: {{t.bg}}; color: {{t.ink}}; font-family: 'Zen Maru Gothic', sans-serif; overflow: hidden">
+  <div aria-hidden="true" style="position: absolute; top: -70px; right: -60px; width: 220px; height: 220px; border-radius: 50%; background: {{t.deco1}}"></div>
+  <div aria-hidden="true" style="position: absolute; top: 40px; right: 40px; width: 70px; height: 70px; border-radius: 50%; background: {{t.deco2}}"></div>
+
+  <div style="position: relative; height: 844px; overflow-y: auto; box-sizing: border-box; padding: 28px 20px 104px; display: flex; flex-direction: column; gap: 24px">
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; color: {{t.muted}}">11月19日（木）</span>
+      <h1 style="margin: 0; font-size: 26px; font-weight: 700; line-height: 1.4">今日も<br>マイペースで。</h1>
+    </div>
+
+    <sc-if value="{{hasRoutines}}" hint-placeholder-val="{{ true }}">
+    <sc-if value="{{isAllDone}}" hint-placeholder-val="{{ false }}">
+      <div style="background: {{t.doneBg}}; border-radius: 22px; padding: 16px 18px; display: flex; align-items: center; gap: 12px">
+        <span style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; background: {{t.surface}}; display: flex; align-items: center; justify-content: center; color: {{t.doneFg}}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+        </span>
+        <span style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 15px; font-weight: 700; color: {{t.doneFg}}">今週も今月も、全部できました</span>
+          <span style="font-size: 12px; color: {{t.doneFg}}">ここからは、おまけの分です。</span>
+        </span>
+      </div>
+    </sc-if>
+
+    <div style="background: {{t.surface}}; border-radius: 26px; box-shadow: {{t.shadow}}; padding: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+      <div style="display: flex; align-items: center; gap: 12px">
+        <svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="今週 {{weekDone}}/{{weekT}}回">
+          <circle cx="32" cy="32" r="26" fill="none" stroke="{{t.track}}" stroke-width="8"></circle>
+          <circle cx="32" cy="32" r="26" fill="none" stroke="{{t.ringWeek}}" stroke-width="8" stroke-linecap="round" stroke-dasharray="{{weekDash}}" transform="rotate(-90 32 32)"></circle>
+        </svg>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 12px; color: {{t.muted}}">今週</span>
+          <span style="font-family: 'Nunito', sans-serif; font-size: 22px; font-weight: 800; line-height: 1.1">{{weekDone}}<span style="font-size: 14px; color: {{t.muted}}"> / {{weekT}}</span></span>
+          <span style="font-size: 11px; color: {{t.muted}}">あと4日</span>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px">
+        <svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="今月 {{monthDone}}/{{monthT}}回">
+          <circle cx="32" cy="32" r="26" fill="none" stroke="{{t.track}}" stroke-width="8"></circle>
+          <circle cx="32" cy="32" r="26" fill="none" stroke="{{t.ringMonth}}" stroke-width="8" stroke-linecap="round" stroke-dasharray="{{monthDash}}" transform="rotate(-90 32 32)"></circle>
+        </svg>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 12px; color: {{t.muted}}">今月</span>
+          <span style="font-family: 'Nunito', sans-serif; font-size: 22px; font-weight: 800; line-height: 1.1">{{monthDone}}<span style="font-size: 14px; color: {{t.muted}}"> / {{monthT}}</span></span>
+          <span style="font-size: 11px; color: {{t.muted}}">あと12日</span>
+        </div>
+      </div>
+    </div>
+
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 15px; font-weight: 700">今日のこと</h2>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+        <sc-for list="{{daily}}" as="d" hint-placeholder-count="2">
+          <button onClick="{{d.toggle}}" aria-pressed="{{d.done}}" style="{{d.style}}">
+            <span style="{{d.dotStyle}}">
+              <sc-if value="{{d.done}}" hint-placeholder-val="{{ false }}">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+              </sc-if>
+            </span>
+            <span style="display: flex; flex-direction: column; align-items: flex-start; gap: 1px">
+              <span style="font-size: 15px; font-weight: 700">{{d.name}}</span>
+              <span style="font-size: 11px; color: {{t.muted}}">{{d.sub}}</span>
+            </span>
+          </button>
+        </sc-for>
+      </div>
+    </section>
+
+    <sc-for list="{{sections}}" as="s" hint-placeholder-count="2">
+      <section style="display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <h2 style="margin: 0; font-size: 15px; font-weight: 700">{{s.title}}</h2>
+          <span style="font-size: 12px; color: {{t.muted}}">{{s.lead}}</span>
+        </div>
+        <sc-for list="{{s.items}}" as="item" hint-placeholder-count="2">
+          <div style="background: {{t.surface}}; border-radius: 24px; box-shadow: {{t.shadow}}; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; align-items: center; gap: 12px">
+              <span style="{{item.iconStyle}}">{{item.initial}}</span>
+              <a href="SoftDetail.dc.html" style="flex: 1; min-width: 0; text-decoration: none; color: {{t.ink}}; display: flex; flex-direction: column; gap: 2px">
+                <span style="font-size: 16px; font-weight: 700">{{item.name}}</span>
+                <span style="font-size: 12px; color: {{t.muted}}">{{item.meta}}</span>
+              </a>
+              <span style="font-family: 'Nunito', sans-serif; font-size: 18px; font-weight: 800">{{item.done}}<span style="font-size: 13px; color: {{t.muted}}">/{{item.t}}</span></span>
+              <button onClick="{{item.inc}}" aria-label="{{item.incLabel}}" style="{{item.btnStyle}}">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+              </button>
+            </div>
+            <div style="position: relative; display: flex; gap: 4px; height: 10px">
+              <sc-for list="{{item.segs}}" as="seg" hint-placeholder-count="3">
+                <div style="flex: 1; border-radius: 5px; background: {{seg.bg}}"></div>
+              </sc-for>
+              <div aria-hidden="true" style="position: absolute; top: -4px; bottom: -4px; width: 3px; border-radius: 2px; background: {{t.ink}}; left: {{item.markerLeft}}"></div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px">
+              <span style="{{item.pillStyle}}">{{item.pill}}</span>
+              <span style="font-size: 12px; color: {{t.muted}}">{{item.hint}}</span>
+            </div>
+          </div>
+        </sc-for>
+      </section>
+    </sc-for>
+
+    <sc-if value="{{hasDone}}" hint-placeholder-val="{{ true }}">
+      <section style="display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0; font-size: 15px; font-weight: 700">今期はできた</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <sc-for list="{{doneList}}" as="item" hint-placeholder-count="1">
+            <span style="{{item.doneChipStyle}}">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+              {{item.name}} {{item.done}}/{{item.t}}
+            </span>
+          </sc-for>
+        </div>
+      </section>
+    </sc-if>
+    </sc-if>
+
+    <sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}">
+      <div style="background: {{t.surface}}; border-radius: 28px; box-shadow: {{t.shadow}}; padding: 28px 22px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
+        <svg width="120" height="88" viewBox="0 0 120 88" aria-hidden="true">
+          <circle cx="44" cy="48" r="34" fill="{{t.deco1}}"></circle>
+          <circle cx="84" cy="38" r="24" fill="{{t.accentSoft}}"></circle>
+          <circle cx="60" cy="46" r="18" fill="none" stroke="{{t.track}}" stroke-width="6"></circle>
+          <circle cx="60" cy="46" r="18" fill="none" stroke="{{t.ringWeek}}" stroke-width="6" stroke-linecap="round" stroke-dasharray="40 999" transform="rotate(-90 60 46)"></circle>
+        </svg>
+        <h2 style="margin: 0; font-size: 18px; font-weight: 700">最初のルーティーンを作りましょう</h2>
+        <p style="margin: 0; font-size: 13px; color: {{t.muted}}; line-height: 1.7">「週に3回」「月に2回」くらいの、<br>ゆるい目標で大丈夫です。</p>
+        <a href="SoftEdit.dc.html" style="height: 48px; padding: 0 22px; border-radius: 24px; background: {{t.accentStrong}}; color: {{t.accentOn}}; display: flex; align-items: center; gap: 6px; text-decoration: none; font-size: 15px; font-weight: 700">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+          ルーティーンを追加
+        </a>
+      </div>
+      <section style="display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0; font-size: 15px; font-weight: 700">例から選ぶ</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <sc-for list="{{examples}}" as="e" hint-placeholder-count="5">
+            <a href="SoftEdit.dc.html" style="{{e.style}}">{{e.label}}</a>
+          </sc-for>
+        </div>
+      </section>
+    </sc-if>
+
+  </div>
+
+  <sc-if value="{{hasSnack}}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position: absolute; left: 16px; right: 16px; bottom: 96px; min-height: 52px; box-sizing: border-box; padding: 0 6px 0 18px; border-radius: 16px; background: {{t.ink}}; color: {{t.bg}}; display: flex; align-items: center; gap: 8px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18)">
+      <span style="flex: 1; font-size: 14px">{{snackText}}</span>
+      <button onClick="{{undo}}" style="height: 44px; padding: 0 12px; border: none; background: transparent; color: {{t.accentSoft}}; font-size: 14px; font-weight: 700; cursor: pointer">取り消す</button>
+    </div>
+  </sc-if>
+
+  <nav aria-label="メイン" style="position: absolute; left: 0; right: 0; bottom: 0; height: 84px; background: {{t.surface}}; border-radius: 28px 28px 0 0; box-shadow: {{t.shadowUp}}; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 8px 16px 16px; box-sizing: border-box">
+    <a href="SoftMain.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: {{t.ink}}; font-size: 11px; font-weight: 700">
+      <span style="width: 56px; height: 32px; border-radius: 16px; background: {{t.accentSoft}}; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+      </span>
+      いま
+    </a>
+    <a href="SoftSummary.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: {{t.muted}}; font-size: 11px">
+      <span style="width: 56px; height: 32px; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"></path></svg>
+      </span>
+      ふりかえり
+    </a>
+    <a href="SoftManage.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: {{t.muted}}; font-size: 11px">
+      <span style="width: 56px; height: 32px; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"></path></svg>
+      </span>
+      ルーティーン
+    </a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["peach","mint","lavender","night","simple"],"default":"peach"},"scenario":{"editor":"enum","options":["normal","logged","allDone","empty"],"default":"normal"},"$preview":{"width":390,"height":844}}'>
+const THEMES = {
+  peach: { bg: '#FAF6F1', surface: '#FFFFFF', ink: '#3A3440', muted: '#6E6676', track: '#F0EAE3', line: '#F0EAE3', accentSoft: '#FDE3DA', accentStrong: '#B5502F', accentOn: '#FFFFFF', deco1: '#FCEFD2', deco2: '#FDE3DA', shadow: '0 4px 18px rgba(120, 90, 60, 0.08)', shadowUp: '0 -4px 20px rgba(120, 90, 60, 0.08)', ringWeek: '#E07A5F', ringMonth: '#9C84D6', check: '#D9D0C6', onTone: '#FFFFFF', chev: '#A59DAA', histCurrent: '#F3D2C6', paused: '#F3EEE8', lateBg: '#FBE5DC', lateFg: '#9C4A2E', okBg: '#E0F1E8', okFg: '#2F7356', doneBg: '#FCEFD2', doneFg: '#7A5612', pairs: [['#FDE3DA', '#E07A5F'], ['#DDF1E8', '#5BAE8C'], ['#E0E9FB', '#6F8FD8'], ['#FCEFD2', '#E0A93B'], ['#ECE4FA', '#9C84D6'], ['#FBE3EC', '#D97A9C'], ['#E6F2DA', '#86B45E']] },
+  mint: { bg: '#F3F8F5', surface: '#FFFFFF', ink: '#2F3A36', muted: '#5E6B66', track: '#E3ECE7', line: '#E3ECE7', accentSoft: '#D5EFE3', accentStrong: '#2F7A5C', accentOn: '#FFFFFF', deco1: '#DCF0E6', deco2: '#E6F1FA', shadow: '0 4px 18px rgba(60, 100, 80, 0.08)', shadowUp: '0 -4px 20px rgba(60, 100, 80, 0.08)', ringWeek: '#4FA683', ringMonth: '#5B8FD0', check: '#C9D6CF', onTone: '#FFFFFF', chev: '#98A59F', histCurrent: '#CBE6DA', paused: '#E8F0EC', lateBg: '#FBE5DC', lateFg: '#9C4A2E', okBg: '#DDF1E8', okFg: '#2A6E52', doneBg: '#FCEFD2', doneFg: '#7A5612', pairs: [['#D5EFE3', '#4FA683'], ['#DCEBFA', '#5B8FD0'], ['#E6F4D6', '#7FB052'], ['#D8F0F0', '#3FA3A3'], ['#EAE6FA', '#8C7FD0'], ['#FDF0D5', '#D9A441'], ['#FBE3E3', '#D98080']] },
+  lavender: { bg: '#F7F5FB', surface: '#FFFFFF', ink: '#36324A', muted: '#676280', track: '#ECE8F4', line: '#ECE8F4', accentSoft: '#E6DFFA', accentStrong: '#6A55B8', accentOn: '#FFFFFF', deco1: '#E6DFFA', deco2: '#FBE3EE', shadow: '0 4px 18px rgba(90, 70, 140, 0.08)', shadowUp: '0 -4px 20px rgba(90, 70, 140, 0.08)', ringWeek: '#8D76D6', ringMonth: '#D77BA4', check: '#D3CDE0', onTone: '#FFFFFF', chev: '#A39EB5', histCurrent: '#DDD3F5', paused: '#EFEBF6', lateBg: '#FBE5DC', lateFg: '#9C4A2E', okBg: '#E0F1E8', okFg: '#2F7356', doneBg: '#FCEFD2', doneFg: '#7A5612', pairs: [['#E6DFFA', '#8D76D6'], ['#FBE3EE', '#D77BA4'], ['#DDE6FB', '#6D8BD8'], ['#FCE9DA', '#DB8F5C'], ['#DDF1EB', '#57AD93'], ['#F7EFCF', '#C9A43A'], ['#EADCF4', '#A86FC8']] },
+  night: { bg: '#1F1D26', surface: '#2A2733', ink: '#F2EEF6', muted: '#B3ADBF', track: '#3A3645', line: '#3A3645', accentSoft: '#4A3B47', accentStrong: '#F0A58C', accentOn: '#1F1D26', deco1: '#2A2633', deco2: '#342C38', shadow: '0 4px 18px rgba(0, 0, 0, 0.25)', shadowUp: '0 -4px 20px rgba(0, 0, 0, 0.3)', ringWeek: '#F0A58C', ringMonth: '#B9A3F0', check: '#5A5566', onTone: '#1F1D26', chev: '#8E889A', histCurrent: '#5A4A50', paused: '#2F2C38', lateBg: '#4A3732', lateFg: '#F5B9A3', okBg: '#2F4A40', okFg: '#9EE0C3', doneBg: '#4A4230', doneFg: '#F0D48A', pairs: [['#4A3732', '#F0A58C'], ['#2F4A40', '#7FD1AE'], ['#33405C', '#93B2F0'], ['#4A4230', '#EAC46A'], ['#3E3655', '#B9A3F0'], ['#4A3340', '#EE9DBE'], ['#3A4A30', '#A9D47E']] },
+  simple: { name: 'シンプル', desc: '色をおさえて、すっきり', bg: '#F5F5F4', surface: '#FFFFFF', ink: '#222222', muted: '#6B6B6B', track: '#EBEBEA', line: '#EDEDEC', accentSoft: '#EBEBEA', accentStrong: '#222222', accentOn: '#FFFFFF', deco1: '#F5F5F4', deco2: '#F5F5F4', shadow: '0 1px 3px rgba(0, 0, 0, 0.06)', shadowUp: '0 -1px 0 #EBEBEA', ringWeek: '#222222', ringMonth: '#8A8A8A', check: '#CFCFCD', onTone: '#FFFFFF', chev: '#A3A3A3', histCurrent: '#D6D6D4', paused: '#EFEFEE', lateBg: '#F3E6E1', lateFg: '#8A3B22', okBg: '#EBEBEA', okFg: '#3D3D3D', doneBg: '#222222', doneFg: '#FFFFFF', pairs: [['#F0F0EF', '#3A3A3A'], ['#F0F0EF', '#5C5C5C'], ['#F0F0EF', '#7A7A7A'], ['#F0F0EF', '#4A4A4A'], ['#F0F0EF', '#6A6A6A'], ['#F0F0EF', '#8A8A8A'], ['#F0F0EF', '#555555']] }
+};
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const sc = props.scenario || 'normal';
+    const c = { stretch: 1, diary: 0, gym: 0, run: 1, read: 3, cook: 2, clean: 2, call: 0, money: 2 };
+    if (sc === 'allDone') Object.assign(c, { diary: 1, gym: 3, run: 2, read: 4, cook: 5, clean: 4, call: 1, money: 2 });
+    if (sc === 'logged') c.gym = 1;
+    this.state = { c: c, snack: sc === 'logged' ? { id: 'gym', name: 'ジム', n: 1, t: 3 } : null };
+  }
+  renderVals() {
+    const t = THEMES[this.props.theme] || THEMES.peach;
+    const sc = this.props.scenario || 'normal';
+    const c = this.state.c;
+    const set = (id, v) => this.setState({ c: Object.assign({}, this.state.c, { [id]: v }) });
+    const P = { w: { frac: 4 / 7, left: 4, label: '週' }, m: { frac: 19 / 30, left: 12, label: '月' } };
+    const R0 = [
+      { id: 'gym', name: 'ジム', per: 'w', t: 3, pi: 0 },
+      { id: 'run', name: 'ランニング', per: 'w', t: 2, pi: 1 },
+      { id: 'read', name: '読書 30分', per: 'w', t: 4, pi: 2 },
+      { id: 'cook', name: '自炊', per: 'w', t: 5, pi: 3 },
+      { id: 'clean', name: '部屋の掃除', per: 'm', t: 4, pi: 4 },
+      { id: 'call', name: '実家に電話', per: 'm', t: 1, pi: 5 },
+      { id: 'money', name: '家計簿をつける', per: 'm', t: 2, pi: 6 }
+    ];
+    const R = sc === 'empty' ? [] : R0;
+    const pillBase = 'font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; ';
+    const items = R.map((r) => {
+      const p = P[r.per];
+      const soft = t.pairs[r.pi][0], tone = t.pairs[r.pi][1];
+      const d = c[r.id];
+      const exp = r.t * p.frac;
+      const rem = Math.max(r.t - d, 0);
+      const st = d >= r.t ? 'done' : (exp - d >= 0.6 ? 'late' : 'ok');
+      return {
+        name: r.name, t: r.t, done: d, st: st, urgency: rem / p.left,
+        initial: r.name.charAt(0),
+        meta: p.label + r.t + '回 · あと' + p.left + '日',
+        iconStyle: 'width: 42px; height: 42px; flex-shrink: 0; border-radius: 50%; background: ' + soft + '; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700',
+        btnStyle: 'width: 44px; height: 44px; border-radius: 50%; border: none; background: ' + soft + '; color: ' + t.ink + '; display: flex; align-items: center; justify-content: center; cursor: pointer',
+        segs: Array.from({ length: r.t }, (_, i) => ({ bg: i < d ? tone : t.track })),
+        markerLeft: 'calc(' + (exp / r.t * 100).toFixed(1) + '% - 1.5px)',
+        pill: st === 'late' ? 'すこし遅れ' : 'いい調子',
+        pillStyle: pillBase + (st === 'late' ? 'background: ' + t.lateBg + '; color: ' + t.lateFg : 'background: ' + t.okBg + '; color: ' + t.okFg),
+        hint: 'あと' + rem + '回、' + p.left + '日のうちに',
+        doneChipStyle: 'height: 36px; padding: 0 14px; border-radius: 18px; background: ' + soft + '; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: ' + t.ink,
+        inc: () => this.setState({ c: Object.assign({}, this.state.c, { [r.id]: d + 1 }), snack: { id: r.id, name: r.name, n: d + 1, t: r.t } }),
+        incLabel: r.name + 'を1回記録'
+      };
+    });
+    const byUrg = (a, b) => b.urgency - a.urgency;
+    const late = items.filter((i) => i.st === 'late').sort(byUrg);
+    const ok = items.filter((i) => i.st === 'ok').sort(byUrg);
+    const sections = [];
+    if (late.length) sections.push({ title: 'ちょっと急ぎたい', lead: '目安より少しゆっくりめです', items: late });
+    if (ok.length) sections.push({ title: 'いい調子', lead: 'このままのペースで大丈夫', items: ok });
+    const doneList = items.filter((i) => i.st === 'done');
+    const sum = (per, f) => R.filter((r) => r.per === per).reduce((s, r) => s + f(r), 0);
+    const weekT = sum('w', (r) => r.t), monthT = sum('m', (r) => r.t);
+    const weekDone = sum('w', (r) => Math.min(c[r.id], r.t)), monthDone = sum('m', (r) => Math.min(c[r.id], r.t));
+    const C = 2 * Math.PI * 26;
+    const dailyDefs = sc === 'empty' ? [] : [{ id: 'stretch', name: 'ストレッチ', sub: '12日つづいてます' }, { id: 'diary', name: '日記', sub: '夜にどうぞ' }];
+    const daily = dailyDefs.map((d) => {
+      const done = c[d.id] > 0;
+      return {
+        name: d.name, done: done, sub: d.sub,
+        toggle: () => set(d.id, done ? 0 : 1),
+        style: 'min-height: 64px; padding: 10px 12px; border-radius: 20px; border: none; box-shadow: ' + t.shadow + '; display: flex; align-items: center; gap: 10px; text-align: left; color: ' + t.ink + '; cursor: pointer; background: ' + (done ? t.pairs[1][0] : t.surface),
+        dotStyle: 'width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; color: ' + t.onTone + '; ' + (done ? 'background: ' + t.pairs[1][1] : 'border: 2px solid ' + t.check + '; background: ' + t.surface)
+      };
+    });
+    const snack = this.state.snack;
+    const examples = [['ジム 週2回', 0], ['読書 週3回', 2], ['ストレッチ 毎日', 1], ['部屋の掃除 月2回', 4], ['家計簿 月2回', 6]].map((e) => ({
+      label: e[0],
+      style: 'height: 44px; padding: 0 16px; border-radius: 22px; background: ' + t.pairs[e[1]][0] + '; color: ' + t.ink + '; display: inline-flex; align-items: center; text-decoration: none; font-size: 13px; font-weight: 700'
+    }));
+    return {
+      hasRoutines: R.length > 0, isEmpty: R.length === 0, examples: examples,
+      isAllDone: R.length > 0 && late.length === 0 && ok.length === 0 && daily.every((d) => d.done),
+      hasSnack: !!snack, snackText: snack ? snack.name + 'を記録しました（' + snack.n + '/' + snack.t + '）' : '',
+      undo: () => { const s = this.state.snack; if (!s) return; this.setState({ c: Object.assign({}, this.state.c, { [s.id]: Math.max(this.state.c[s.id] - 1, 0) }), snack: null }); },
+      t: t, daily: daily, sections: sections, doneList: doneList, hasDone: doneList.length > 0,
+      weekDone: weekDone, weekT: weekT, monthDone: monthDone, monthT: monthT,
+      weekDash: (C * weekDone / weekT).toFixed(1) + ' 999',
+      monthDash: (C * monthDone / monthT).toFixed(1) + ' 999'
+    };
+  }
+}
+</script>
+</body>
+</html>

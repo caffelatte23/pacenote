@@ -1,0 +1,26 @@
+[tools]
+java = "temurin-21.0.13.1+2.0.LTS"
+android-cli = "1.1.17123800"
+gh = "latest"
+hk = "2.16.0"
+# Wrapper を作り直すときだけ使う。ビルドは常に gradlew
+gradle = "9.9.4"
+
+[env]
+ANDROID_HOME = '{{ env.LOCALAPPDATA }}\Android\Sdk'
+_.path = ["{{ config_root }}", "{{ env.ANDROID_HOME }}/platform-tools"]
+
+[tasks.check]
+description = "フォーマット・静的解析・Lint・単体テストをすべて回す"
+run = "gradlew check"
+
+[tasks.format]
+description = "ktlint で整形する（Spotless 経由）"
+run = "gradlew spotlessApply"
+
+[tasks.install]
+description = "実機にデバッグビルドを入れて起動する"
+run = [
+  "gradlew installDebug",
+  "adb shell am start -n io.github.caffelatte23.pacenote/.MainActivity",
+]

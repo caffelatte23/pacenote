@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 画面の色は Compose 側のトークンで塗る。ここはウィンドウの土台だけ -->
+    <style name="Theme.Pacenote" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>

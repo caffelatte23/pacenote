@@ -1,0 +1,47 @@
+amends "hk:/Config.pkl"
+
+// shortcut: ステップは Windows の cmd 前提で `gradlew`（gradlew.bat）を呼ぶ。mac/Linux で使うなら ./gradlew に分ける
+
+// コミットごと: 速いものだけ（整形と detekt）
+hooks {
+  ["pre-commit"] {
+    fix = true
+    stash = "git"
+    steps {
+      ["ktlint"] {
+        glob = List("**/*.kt", "**/*.kts")
+        check = "gradlew spotlessCheck -q"
+        fix = "gradlew spotlessApply -q"
+      }
+      ["detekt"] {
+        glob = List("**/*.kt")
+        check = "gradlew detekt -q"
+      }
+    }
+  }
+  // push ごと: CI と同じ全チェック。Actions は PR のときだけ回す
+  ["pre-push"] {
+    steps {
+      ["gradle-check"] {
+        check = "gradlew check assembleDebug -q"
+      }
+    }
+  }
+  ["check"] {
+    steps {
+      ["gradle-check"] {
+        check = "gradlew check -q"
+      }
+    }
+  }
+  ["fix"] {
+    fix = true
+    steps {
+      ["ktlint"] {
+        glob = List("**/*.kt", "**/*.kts")
+        check = "gradlew spotlessCheck -q"
+        fix = "gradlew spotlessApply -q"
+      }
+    }
+  }
+}

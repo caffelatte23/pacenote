@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>しまったルーティーン（やわらか）</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&amp;family=Nunito:wght@700;800&amp;display=swap">
+<style>
+body{margin:0}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; background: #FAF6F1; color: #3A3440; font-family: 'Zen Maru Gothic', sans-serif; overflow: hidden; display: flex; flex-direction: column">
+
+  <div style="height: 56px; flex-shrink: 0; display: flex; align-items: center; padding: 0 8px">
+    <a href="SoftManage.dc.html" style="min-height: 44px; display: flex; align-items: center; gap: 2px; padding: 0 8px; font-size: 15px; color: #3A3440; text-decoration: none">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+      ルーティーン
+    </a>
+  </div>
+
+  <div style="flex: 1; overflow-y: auto; padding: 4px 20px 28px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h1 style="margin: 0; font-size: 24px; font-weight: 700">しまったルーティーン</h1>
+      <p style="margin: 0; font-size: 13px; color: #6E6676; line-height: 1.7">記録はそのまま残っています。戻せば、また前と同じように使えます。</p>
+    </div>
+
+    <sc-if value="{{hasItems}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <sc-for list="{{items}}" as="r" hint-placeholder-count="2">
+          <div style="background: #FFFFFF; border-radius: 24px; box-shadow: 0 4px 18px rgba(120, 90, 60, 0.08); padding: 16px; display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; align-items: center; gap: 12px">
+              <span style="{{r.iconStyle}}">{{r.initial}}</span>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                <span style="font-size: 16px; font-weight: 700">{{r.name}}</span>
+                <span style="font-size: 12px; color: #6E6676">{{r.sub}}</span>
+              </span>
+            </div>
+            <div style="display: flex; gap: 8px">
+              <button onClick="{{r.restore}}" style="flex: 1; height: 44px; border-radius: 22px; border: none; background: #FDE3DA; color: #3A3440; font-size: 14px; font-weight: 700; cursor: pointer">戻す</button>
+              <button onClick="{{r.askDelete}}" style="height: 44px; padding: 0 16px; border-radius: 22px; border: none; background: transparent; color: #9C4A2E; font-size: 14px; cursor: pointer">完全に削除</button>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}">
+      <div style="background: #FFFFFF; border-radius: 24px; box-shadow: 0 4px 18px rgba(120, 90, 60, 0.08); padding: 28px 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#A59DAA" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v13H4zM3 4h18v3H3zM10 11h4"></path></svg>
+        <span style="font-size: 15px; font-weight: 700">しまったルーティーンはありません</span>
+        <span style="font-size: 12px; color: #6E6676">編集画面の「しまう」から、ここへ移せます</span>
+      </div>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{hasSnack}}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position: absolute; left: 16px; right: 16px; bottom: 24px; min-height: 52px; box-sizing: border-box; padding: 0 18px; border-radius: 16px; background: #3A3440; color: #FAF6F1; display: flex; align-items: center; font-size: 14px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18)">{{snack}}</div>
+  </sc-if>
+
+  <sc-if value="{{hasConfirm}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(58, 52, 64, 0.38); display: flex; align-items: center; justify-content: center; padding: 24px">
+      <div role="alertdialog" aria-modal="true" aria-labelledby="del-title" style="width: 100%; background: #FFFFFF; border-radius: 26px; padding: 24px 20px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+        <h2 id="del-title" style="margin: 0; font-size: 17px; font-weight: 700">{{confirmTitle}}</h2>
+        <p style="margin: 0; font-size: 13px; color: #6E6676; line-height: 1.7">これまでの記録もすべて消え、元に戻せません。残しておきたい場合は「しまったまま」にしておけます。</p>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; padding-top: 8px">
+          <button onClick="{{cancelDelete}}" style="height: 44px; padding: 0 18px; border-radius: 22px; border: none; background: transparent; color: #3A3440; font-size: 14px; cursor: pointer">やめる</button>
+          <button onClick="{{doDelete}}" style="height: 44px; padding: 0 18px; border-radius: 22px; border: none; background: #9C4A2E; color: #FFFFFF; font-size: 14px; font-weight: 700; cursor: pointer">削除する</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"scenario":{"editor":"enum","options":["list","confirm"],"default":"list"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { gone: {}, confirm: props.scenario === 'confirm' ? { id: 'eng', name: '英会話' } : null, snack: '' };
+  }
+  renderVals() {
+    const s = this.state;
+    const ALL = [
+      { id: 'eng', name: '英会話', sub: '週2回 · 10月8日にしまった · 記録 34回', soft: '#E0E9FB' },
+      { id: 'early', name: '早起き', sub: '毎日 · 9月1日にしまった · 記録 58回', soft: '#FCEFD2' }
+    ];
+    const items = ALL.filter((r) => !s.gone[r.id]).map((r) => ({
+      name: r.name, sub: r.sub, initial: r.name.charAt(0),
+      iconStyle: 'width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; background: ' + r.soft + '; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700',
+      restore: () => this.setState({ gone: Object.assign({}, this.state.gone, { [r.id]: true }), snack: r.name + 'を戻しました' }),
+      askDelete: () => this.setState({ confirm: r })
+    }));
+    const c = s.confirm;
+    return {
+      items: items, hasItems: items.length > 0, isEmpty: items.length === 0,
+      hasSnack: !!s.snack, snack: s.snack,
+      hasConfirm: !!c, confirmTitle: c ? c.name + 'を完全に削除しますか？' : '',
+      cancelDelete: () => this.setState({ confirm: null }),
+      doDelete: () => this.setState({ gone: Object.assign({}, this.state.gone, { [c.id]: true }), confirm: null, snack: c.name + 'を削除しました' })
+    };
+  }
+}
+</script>
+</body>
+</html>
