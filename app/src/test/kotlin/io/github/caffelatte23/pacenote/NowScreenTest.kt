@@ -1,13 +1,16 @@
 package io.github.caffelatte23.pacenote
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import io.github.caffelatte23.pacenote.core.Period
 import io.github.caffelatte23.pacenote.core.Reminder
 import io.github.caffelatte23.pacenote.core.WeekStart
@@ -74,6 +77,25 @@ class NowScreenTest {
     }
 
     @Test
+    fun completedChipOpensMonthlyDetailAndCreationLimitsCalendar() {
+        val id = add(Period.MONTH)
+        val repository = (compose.activity.application as PacenoteApplication).container.repository
+        runBlocking { repository.addLog(id) }
+        awaitText("今週も今月も、全部できました")
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("読書 1/1"))
+        compose.onNodeWithText("読書 1/1").performScrollTo().performClick()
+        awaitText("今日の記録を取り消す")
+        compose.onNodeWithText("前月").assertIsNotEnabled()
+        val today = java.time.LocalDate.now()
+        if (today.dayOfMonth > 1) {
+            val before = "${today.monthValue}月1日、作成前"
+            compose.onNodeWithContentDescription(before).assertIsNotEnabled()
+        }
+        compose.onNodeWithText("今日の記録を取り消す").performScrollTo().performClick()
+        awaitText("＋ 今日の分を記録")
+    }
+
+    @Test
     fun dailyToggles() {
         add(Period.DAY)
         awaitText("未完了")
@@ -85,7 +107,7 @@ class NowScreenTest {
 
     @Test
     fun logCompletesAndUndoRestoresCard() {
-        val id = add(Period.WEEK)
+        add(Period.WEEK)
         val action = "読書を1回記録"
         compose.waitUntil(
             5000L,
@@ -96,6 +118,7 @@ class NowScreenTest {
         compose.onNodeWithText("取り消す").performClick()
         awaitText("読書")
         compose.onNodeWithText("読書").performScrollTo().performClick()
-        compose.onNodeWithText(compose.activity.getString(R.string.detail, id.value.toString())).assertIsDisplayed()
+        awaitText("＋ 今日の分を記録")
+        compose.onNodeWithText("編集").assertIsDisplayed()
     }
 }

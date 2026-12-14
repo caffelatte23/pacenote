@@ -85,17 +85,31 @@ class PacenoteRepository internal constructor(
 ) {
     private val dao = db.dao()
 
-    fun observe(range: ClosedRange<LocalDate>): Flow<RoutineData> =
+    fun observe(
+        range: ClosedRange<LocalDate>,
+        id: String? = null,
+    ): Flow<RoutineData> =
         db.invalidationTracker
             .createFlow("routine", "routine_target", "pause", "log")
             .map {
                 db.withTransaction {
-                    RoutineData(
-                        dao.routines().map { it.toCore() },
-                        dao.allTargets().map { it.toCore() },
-                        dao.allPauses().map { it.toCore() },
-                        dao.rangeLogs(range.start.toString(), range.endInclusive.toString()).map { it.toCore() },
-                    )
+                    val start = range.start.toString()
+                    val end = range.endInclusive.toString()
+                    if (id != null) {
+                        RoutineData(
+                            listOfNotNull(dao.routine(id)?.toCore()),
+                            dao.targets(id).first().map { it.toCore() },
+                            dao.pauses(id).first().map { it.toCore() },
+                            dao.logs(id, start, end).first().map { it.toCore() },
+                        )
+                    } else {
+                        RoutineData(
+                            dao.routines().map { it.toCore() },
+                            dao.allTargets().map { it.toCore() },
+                            dao.allPauses().map { it.toCore() },
+                            dao.rangeLogs(start, end).map { it.toCore() },
+                        )
+                    }
                 }
             }.flowOn(Dispatchers.IO)
 

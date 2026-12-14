@@ -66,7 +66,7 @@ internal fun Label(
     )
 }
 
-private fun Period.remaining(today: LocalDate) =
+internal fun Period.remaining(today: LocalDate) =
     ChronoUnit.DAYS.between(today, rangeContaining(today, WeekStart.MONDAY).endInclusive) + 1
 
 @androidx.compose.runtime.Composable
@@ -86,17 +86,11 @@ internal fun Ring(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Canvas(Modifier.size(60.dp)) {
-            val stroke = Stroke(8.dp.toPx(), cap = StrokeCap.Round)
-            drawCircle(colors.track, style = stroke)
-            drawArc(
-                if (week) colors.ringWeek else colors.ringMonth,
-                RingAngles.TOP_ANGLE,
-                RingAngles.FULL_CIRCLE * (summary.completionRate ?: 0.0).toFloat(),
-                false,
-                style = stroke,
-            )
-        }
+        ProgressCircle(
+            (summary.completionRate ?: 0.0).toFloat(),
+            if (week) colors.ringWeek else colors.ringMonth,
+            Modifier.size(60.dp),
+        )
         Column {
             Label(stringResource(if (week) R.string.now_week else R.string.now_month), size = 12)
             BasicText(
@@ -204,6 +198,26 @@ private fun PaceHint(
                 .padding(vertical = 4.dp),
             size = 12,
             color = colors.muted,
+        )
+    }
+}
+
+@androidx.compose.runtime.Composable
+internal fun ProgressCircle(
+    progress: Float,
+    color: Color,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LocalPacenoteColors.current
+    Canvas(modifier) {
+        val stroke = Stroke(8.dp.toPx(), cap = StrokeCap.Round)
+        drawCircle(colors.track, style = stroke)
+        drawArc(
+            color,
+            RingAngles.TOP_ANGLE,
+            RingAngles.FULL_CIRCLE * progress,
+            false,
+            style = stroke,
         )
     }
 }
