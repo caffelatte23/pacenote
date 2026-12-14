@@ -31,8 +31,8 @@ class SummaryTest : SummaryFixture() {
         val a = routine.paceOn(today, monday, listOf(week), listOf(log, log))
         val b = routine.copy(id = other).paceOn(today, monday, listOf(week.copy(routineId = other)))
         val paces = listOfNotNull(a, b, routine.paceOn(today, monday, listOf(month)))
-        assertEquals(PeriodSummary(1, 0, 0.5), paces.summary(Period.WEEK))
-        assertEquals(PeriodSummary(1, -1, 1.0), listOfNotNull(a).summary(Period.WEEK))
+        assertEquals(PeriodSummary(1, 0, 2), paces.summary(Period.WEEK))
+        assertEquals(PeriodSummary(1, -1, 1), listOfNotNull(a).summary(Period.WEEK))
     }
 
     @Test
@@ -42,7 +42,7 @@ class SummaryTest : SummaryFixture() {
         val target = week.copy(targetCount = 7)
         val pace = routine.paceOn(today, monday, listOf(target), listOf(log), listOf(pause))
         val removed = routine.copy(deletedAt = now).paceOn(today, monday, listOf(target))
-        assertEquals(PeriodSummary(1, 1, 1.0 / 6), listOfNotNull(removed, pace).summary(Period.WEEK))
+        assertEquals(PeriodSummary(1, 1, 6), listOfNotNull(removed, pace).summary(Period.WEEK))
         assertEquals(emptyList<Routine>(), listOfNotNull(pace).morningReminders(today, emptyMap()))
     }
 
@@ -52,8 +52,8 @@ class SummaryTest : SummaryFixture() {
         val history = listOf(month, month.copy(effectiveFrom = march, targetCount = 3))
         val logs = listOf(log.copy(occurredOn = march))
         val previous = routine.paceOn(march.minusDays(1), monday, history, logs)
-        assertEquals(PeriodSummary(0, 1, 0.0), listOfNotNull(previous).summary(Period.MONTH))
-        assertEquals(PeriodSummary(0, 0, null), listOfNotNull(previous).summary(Period.WEEK))
+        assertEquals(PeriodSummary(0, 1, 1), listOfNotNull(previous).summary(Period.MONTH))
+        assertEquals(PeriodSummary(0, 0, 0), listOfNotNull(previous).summary(Period.WEEK))
     }
 
     @Test
@@ -65,8 +65,8 @@ class SummaryTest : SummaryFixture() {
         val logs = listOf(log, log.copy(occurredOn = next))
         val previous = routine.paceOn(next.minusDays(1), monday, history, logs)
         val current = routine.paceOn(next, monday, history, logs)
-        assertEquals(PeriodSummary(1, 0, 1.0), listOfNotNull(previous).summary(Period.WEEK))
-        assertEquals(PeriodSummary(1, -1, 0.5), listOfNotNull(current).summary(Period.WEEK))
+        assertEquals(PeriodSummary(1, 0, 1), listOfNotNull(previous).summary(Period.WEEK))
+        assertEquals(PeriodSummary(1, -1, 2), listOfNotNull(current).summary(Period.WEEK))
         assertEquals(1, routine.streakOn(next, monday, history, logs))
         assertEquals(2, routine.streakOn(today, monday, history, logs + log.copy(occurredOn = today)))
     }

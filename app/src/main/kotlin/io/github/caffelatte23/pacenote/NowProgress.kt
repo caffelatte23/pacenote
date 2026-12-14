@@ -79,7 +79,6 @@ internal fun Ring(
     val colors = LocalPacenoteColors.current
     val week = period == Period.WEEK
     val summary = paces.summary(period)
-    val total = paces.filter { it.target.period == period }.sumOf { it.adjustedTarget }
     Row(
         modifier
             .semantics(mergeDescendants = true) {},
@@ -94,7 +93,7 @@ internal fun Ring(
         Column {
             Label(stringResource(if (week) R.string.now_week else R.string.now_month), size = 12)
             BasicText(
-                stringResource(R.string.now_count, summary.completed, total),
+                stringResource(R.string.now_count, summary.completed, summary.total),
                 style = TextStyle(colors.ink, 18.sp, FontWeight.ExtraBold, fontFamily = PacenoteFonts.nunito),
             )
             Label(stringResource(R.string.now_remaining, period.remaining(today)), size = 12, color = colors.muted)
@@ -169,7 +168,7 @@ internal fun PaceBar(
         val start = Offset(width / 2, center.y)
         drawLine(colors.track, start, Offset(size.width - start.x, center.y), width, StrokeCap.Round)
         if (pace.actual > 0) {
-            val end = start.x + (size.width - width) * pace.actual / target
+            val end = start.x + (size.width - width) * minOf(pace.actual, target) / target
             drawLine(colors.pairs[pace.routine.colorSlot].strong, start, Offset(end, center.y), width, StrokeCap.Round)
         }
         drawLine(colors.ink, Offset(marker, 0f), Offset(marker, size.height), 2.dp.toPx())

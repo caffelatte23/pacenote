@@ -6,15 +6,17 @@ import kotlin.math.roundToInt
 data class PeriodSummary(
     val completed: Int,
     val gap: Int,
-    val completionRate: Double?,
-)
+    val total: Int,
+) {
+    val completionRate: Double? get() = if (total == 0) null else completed.toDouble() / total
+}
 
 fun Iterable<Pace>.summary(period: Period): PeriodSummary {
     val paces = filter { it.target.period == period && it.routine.deletedAt == null }
     val completed = paces.sumOf { minOf(it.actual, it.adjustedTarget) }
     val gap = paces.sumOf { it.expected }.roundToInt() - completed
     val total = paces.sumOf { it.adjustedTarget }
-    return PeriodSummary(completed, gap, if (total == 0) null else completed.toDouble() / total)
+    return PeriodSummary(completed, gap, total)
 }
 
 fun Routine.streakOn(

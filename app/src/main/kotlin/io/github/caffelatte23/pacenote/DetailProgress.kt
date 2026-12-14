@@ -125,20 +125,7 @@ private fun ProgressSummary(
                 size = 12,
                 color = colors.muted,
             )
-            val (text, bg, fg) =
-                when (pace.status) {
-                    PaceStatus.DONE -> Triple(R.string.now_yes, colors.doneBg, colors.doneFg)
-                    PaceStatus.LATE -> Triple(R.string.now_slow, colors.lateBg, colors.lateFg)
-                    PaceStatus.ON_TRACK -> Triple(R.string.now_ok, colors.okBg, colors.okFg)
-                }
-            Label(
-                stringResource(text),
-                Modifier
-                    .background(bg, CircleShape)
-                    .padding(horizontal = 10.dp, vertical = 3.dp),
-                size = 11,
-                color = fg,
-            )
+            PaceBadge(pace.status)
             Label(
                 when (pace.status) {
                     PaceStatus.DONE -> stringResource(R.string.detail_done, period.currentLabel())
@@ -201,4 +188,23 @@ private fun WeekDots(state: DetailState) {
             }
         }
     }
+}
+
+@Composable
+internal fun PaceBadge(status: PaceStatus) {
+    val colors = LocalPacenoteColors.current
+    val (text, bg, fg) =
+        when (status) {
+            PaceStatus.DONE -> Triple(R.string.now_yes, colors.doneBg, colors.doneFg)
+            PaceStatus.LATE -> Triple(R.string.now_slow, colors.lateBg, colors.lateFg)
+            PaceStatus.ON_TRACK -> Triple(R.string.now_ok, colors.okBg, colors.okFg)
+        }
+    Label(
+        stringResource(text),
+        Modifier
+            .background(bg, CircleShape)
+            .padding(horizontal = 10.dp, vertical = 3.dp),
+        size = 11,
+        color = fg,
+    )
 }
