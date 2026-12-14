@@ -120,7 +120,7 @@ Pacenote の仕様の正本。実装計画は GitHub の issue で管理する�
 
 **バックアップ（SC07「データ」）**
 
-Android の自動バックアップと端末間転送の対象は、設定を含む pacenote.db に限る。
+Android の自動バックアップと端末間転送の対象は、設定を含むデータベース（`pacenote.db`、`pacenote.db-wal`、`pacenote.db-shm`）に限る。
 「ファイルに書き出す」は、論理削除済みの行も含めて5テーブルを1つの JSON ファイルに保存する。
 形式は version（整数の 1）と routine、routine_target、log、pause、setting の配列で、各行の列名は camelCase とする。
 
