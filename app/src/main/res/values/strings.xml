@@ -44,6 +44,64 @@
     <string name="detail_excluded">対象外</string>
     <string name="edit">ルーティーンの編集\n%1$s</string>
     <string name="add">ルーティーンの追加</string>
+    <string name="detail">ルーティーン詳細\n%1$s</string>
+    <string name="edit_edit">ルーティーンを編集</string>
+    <string name="edit_add">新しいルーティーン</string>
+    <string name="edit_cancel">キャンセル</string>
+    <string name="edit_create">追加</string>
+    <string name="edit_save">保存</string>
+    <string name="edit_name">名前</string>
+    <string name="edit_hint">例：ジム、読書、部屋の掃除</string>
+    <string name="edit_invalid">名前を1〜40文字で入力してください</string>
+    <string name="edit_failed">保存できませんでした。もう一度お試しください</string>
+    <string name="edit_missing">ルーティーンが見つかりません</string>
+    <string name="edit_color">色</string>
+    <string name="edit_frequency">どのくらいの頻度で？</string>
+    <string name="edit_times">回</string>
+    <string name="edit_less">回数を減らす</string>
+    <string name="edit_more">回数を増やす</string>
+    <string name="edit_daily">目安は毎日1回。1日休んでも、週と月のふりかえりで全体を見られます</string>
+    <string name="edit_almost">ほぼ毎日</string>
+    <string name="edit_interval">%1$d日に1回</string>
+    <string name="edit_range">%1$d〜%2$d日に1回</string>
+    <string name="edit_guide">目安は%1$s。いつやるかは自由。</string>
+    <string name="edit_note">遅れぎみのときだけお知らせします</string>
+    <string name="edit_days">やりやすい曜日（なくてもOK）</string>
+    <string name="edit_explain">お知らせのタイミングに使います。ほかの曜日にやっても回数に入ります</string>
+    <string name="edit_remind">お知らせ</string>
+    <string name="edit_off">お知らせしない</string>
+    <string name="edit_off_note">自分のペースで進めます</string>
+    <string name="edit_late">遅れぎみのときだけ</string>
+    <string name="edit_late_note">ペースが目安より遅れたら、朝に1回だけ</string>
+    <string name="edit_time">決まった時刻に</string>
+    <string name="edit_time_note">やりやすい曜日の %1$s</string>
+    <string name="edit_hour">%1$02d時</string>
+    <string name="edit_minute">%1$02d分</string>
+    <string name="edit_plus">＋</string>
+    <string name="edit_minus">−</string>
+    <string-array name="edit_colors">
+        <item>ピーチ</item>
+        <item>ミント</item>
+        <item>ブルー</item>
+        <item>イエロー</item>
+        <item>ラベンダー</item>
+        <item>ピンク</item>
+        <item>グリーン</item>
+    </string-array>
+    <string-array name="edit_units">
+        <item>1日に</item>
+        <item>1週間に</item>
+        <item>1か月に</item>
+    </string-array>
+    <string-array name="edit_weekdays">
+        <item>月</item>
+        <item>火</item>
+        <item>水</item>
+        <item>木</item>
+        <item>金</item>
+        <item>土</item>
+        <item>日</item>
+    </string-array>
     <string name="theme_picker">きせかえ</string>
     <string name="settings">設定</string>
     <string name="archive">アーカイブ一覧</string>
