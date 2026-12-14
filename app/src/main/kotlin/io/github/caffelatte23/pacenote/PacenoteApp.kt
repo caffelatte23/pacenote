@@ -62,7 +62,9 @@ internal fun PacenoteApp(modifier: Modifier = Modifier) {
                     onAdd = { controller.navigate(Add) },
                 )
             }
-            screen<Summary>("summary", R.string.summary)
+            composable<Summary>(deepLinks = listOf(navDeepLink<Summary>(basePath = "pacenote://app/summary"))) {
+                SummaryScreen(onDetail = { controller.navigate(Detail(it.value.toString())) })
+            }
             composable<Routines>(deepLinks = listOf(navDeepLink<Routines>(basePath = "pacenote://app/routines"))) {
                 RoutinesScreen(onNavigate = { controller.navigate(it) })
             }
