@@ -1,0 +1,30 @@
+# デザイン
+
+MVPの画面モックと配色トークン。画面とファイルの対応は `docs/basic-design.md` の3章。
+
+## 画面モック（screens/*.dc.html）
+
+- 1ファイル1画面、幅390×高さ844。レイアウト・余白・文言・色の参照元として読む（キャンバスのランタイムが要るので単体では表示できない）
+- 見た目はHTMLとインラインCSS。表示する値は末尾の `<script type="text/x-dc">` 内の `renderVals()`
+- `{{name}}` はテンプレート変数、`<sc-for>` は繰り返し、`<sc-if>` は条件分岐
+- `data-props` で状態を切り替える
+  - `SoftMain`: `scenario` = normal / logged（記録直後・取り消し）/ allDone / empty
+  - `SoftSummary`: `period` = week / month
+  - `SoftEdit`: `mode` = edit / new
+  - `SoftArchive`: `scenario` = list / confirm（完全削除の確認）
+  - `SoftOnboarding`: `step` = 1 / 2 / 3
+  - `theme` は確認用。実装では設定に従う
+
+## 配色トークン（tokens.json）
+
+テーマは peach（既定）/ mint / lavender / night（ダークモード時）/ simple。
+
+| トークン | 用途 |
+| --- | --- |
+| `bg` `surface` `ink` `muted` `track` | 背景・面・文字・補助文字・バーの下地 |
+| `accentSoft` `accentStrong` | 強調の淡色・濃色 |
+| `ringWeek` `ringMonth` | 週／月の進捗リング |
+| `lateBg/lateFg` `okBg/okFg` `doneBg/doneFg` | 「すこし遅れ」「いい調子」「できた」 |
+| `pairs` | ルーティーンの色。[淡色, 濃色] × 7、添字が `color_slot` |
+
+simple だけ `line` `shadow` などの追加トークンを持つ。

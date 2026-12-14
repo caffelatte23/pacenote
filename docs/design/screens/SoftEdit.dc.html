@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ルーティーン編集（やわらか）</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&amp;family=Nunito:wght@700;800&amp;display=swap">
+<style>
+body{margin:0}
+button,input{font-family:inherit}
+input::placeholder{color:#8C8592}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; background: #FAF6F1; color: #3A3440; font-family: 'Zen Maru Gothic', sans-serif; overflow: hidden; display: flex; flex-direction: column">
+
+  <div style="height: 56px; flex-shrink: 0; display: grid; grid-template-columns: 96px 1fr 96px; align-items: center; padding: 0 8px">
+    <a href="SoftManage.dc.html" style="min-height: 44px; display: flex; align-items: center; padding: 0 12px; font-size: 15px; color: #6E6676; text-decoration: none">キャンセル</a>
+    <h1 style="margin: 0; font-size: 16px; font-weight: 700; text-align: center">{{title}}</h1>
+    <a href="SoftManage.dc.html" style="justify-self: end; height: 40px; padding: 0 18px; border-radius: 20px; background: #B5502F; color: #FFFFFF; display: flex; align-items: center; font-size: 14px; font-weight: 700; text-decoration: none">{{saveLabel}}</a>
+  </div>
+
+  <div style="flex: 1; overflow-y: auto; padding: 12px 20px 32px; display: flex; flex-direction: column; gap: 24px">
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <label for="rt-name" style="font-size: 14px; font-weight: 700">名前</label>
+      <input id="rt-name" type="text" value="{{nameValue}}" placeholder="例：ジム、読書、部屋の掃除" style="height: 52px; box-sizing: border-box; border-radius: 18px; border: none; background: #FFFFFF; box-shadow: 0 4px 18px rgba(120, 90, 60, 0.08); padding: 0 18px; font-size: 16px; color: #3A3440">
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <span id="color-label" style="font-size: 14px; font-weight: 700">色</span>
+      <div role="radiogroup" aria-labelledby="color-label" style="display: flex; gap: 10px; flex-wrap: wrap">
+        <sc-for list="{{colors}}" as="c" hint-placeholder-count="7">
+          <button role="radio" aria-checked="{{c.on}}" aria-label="{{c.label}}" onClick="{{c.pick}}" style="{{c.style}}">
+            <span style="{{c.dot}}"></span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <span id="freq-label" style="font-size: 14px; font-weight: 700">どのくらいの頻度で？</span>
+      <div role="group" aria-labelledby="freq-label" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: #FFFFFF; border-radius: 999px; padding: 4px; box-shadow: 0 4px 18px rgba(120, 90, 60, 0.08)">
+        <sc-for list="{{periods}}" as="p" hint-placeholder-count="3">
+          <button onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="{{p.style}}">{{p.label}}</button>
+        </sc-for>
+      </div>
+      <div style="background: #FFFFFF; border-radius: 24px; box-shadow: 0 4px 18px rgba(120, 90, 60, 0.08); padding: 18px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; align-items: center; justify-content: space-between">
+          <span style="font-size: 17px; font-weight: 700">{{unitPrefix}}</span>
+          <sc-if value="{{canStep}}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; align-items: center; gap: 6px">
+              <button onClick="{{dec}}" aria-label="回数を減らす" style="width: 44px; height: 44px; border-radius: 50%; border: none; background: #F0EAE3; color: #3A3440; display: flex; align-items: center; justify-content: center; cursor: pointer">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg>
+              </button>
+              <span aria-live="polite" style="font-family: 'Nunito', sans-serif; font-size: 30px; font-weight: 800; min-width: 44px; text-align: center">{{count}}</span>
+              <button onClick="{{inc}}" aria-label="回数を増やす" style="width: 44px; height: 44px; border-radius: 50%; border: none; background: #FDE3DA; color: #3A3440; display: flex; align-items: center; justify-content: center; cursor: pointer">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+              </button>
+            </div>
+          </sc-if>
+          <sc-if value="{{isDaily}}" hint-placeholder-val="{{ false }}">
+            <span style="font-family: 'Nunito', sans-serif; font-size: 30px; font-weight: 800">1</span>
+          </sc-if>
+          <span style="font-size: 17px; font-weight: 700">回</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 16px; background: #FAF6F1">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6E6676" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+          <span style="font-size: 13px; line-height: 1.6">目安は <b style="font-weight: 700">{{guide}}</b>。{{guideNote}}</span>
+        </div>
+      </div>
+    </div>
+
+    <sc-if value="{{isWeek}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span id="days-label" style="font-size: 14px; font-weight: 700">やりやすい曜日 <span style="font-weight: 500; color: #6E6676">（なくてもOK）</span></span>
+          <span style="font-size: 12px; color: #6E6676; line-height: 1.6">お知らせのタイミングに使います。ほかの曜日にやっても回数に入ります</span>
+        </div>
+        <div role="group" aria-labelledby="days-label" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+          <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+            <button onClick="{{d.toggle}}" aria-pressed="{{d.on}}" style="{{d.style}}">{{d.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <span id="remind-label" style="font-size: 14px; font-weight: 700">お知らせ</span>
+      <div role="radiogroup" aria-labelledby="remind-label" style="background: #FFFFFF; border-radius: 24px; box-shadow: 0 4px 18px rgba(120, 90, 60, 0.08); padding: 4px 16px; display: flex; flex-direction: column">
+        <sc-for list="{{reminders}}" as="r" hint-placeholder-count="3">
+          <button role="radio" aria-checked="{{r.on}}" onClick="{{r.pick}}" style="min-height: 64px; border: none; background: transparent; padding: 10px 0; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer; color: #3A3440; border-bottom: {{r.divider}}">
+            <span style="{{r.dotStyle}}"><span style="{{r.innerStyle}}"></span></span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 15px; font-weight: 700">{{r.label}}</span>
+              <span style="font-size: 12px; color: #6E6676">{{r.sub}}</span>
+            </span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+
+    <sc-if value="{{isEdit}}" hint-placeholder-val="{{ true }}">
+      <div style="background: #FFFFFF; border-radius: 24px; box-shadow: 0 4px 18px rgba(120, 90, 60, 0.08); padding: 4px 16px; display: flex; flex-direction: column">
+        <a href="SoftPause.dc.html" style="min-height: 64px; border-bottom: 1px solid #F0EAE3; display: flex; align-items: center; gap: 12px; text-decoration: none; color: #3A3440">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 15px; font-weight: 700">しばらくお休みする</span>
+            <span style="font-size: 12px; color: #6E6676">旅行や体調不良のとき。お休み中は集計から外れます</span>
+          </span>
+        </a>
+        <a href="SoftArchive.dc.html" style="min-height: 56px; display: flex; align-items: center; gap: 12px; text-decoration: none; color: #9C4A2E; font-size: 15px; font-weight: 700">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v13H4zM3 4h18v3H3zM10 11h4"></path></svg>
+          しまう（記録は残ります）
+        </a>
+      </div>
+    </sc-if>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["edit","new"],"default":"edit"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const isNew = props.mode === 'new';
+    this.state = isNew
+      ? { period: 'w', count: 2, days: {}, remind: 'late', color: 2 }
+      : { period: 'w', count: 3, days: { 1: true, 3: true, 5: true }, remind: 'late', color: 0 };
+  }
+  renderVals() {
+    const s = this.state;
+    const isNew = this.props.mode === 'new';
+    const pairs = [['#FDE3DA', '#E07A5F', 'ピーチ'], ['#DDF1E8', '#5BAE8C', 'ミント'], ['#E0E9FB', '#6F8FD8', 'ブルー'], ['#FCEFD2', '#E0A93B', 'イエロー'], ['#ECE4FA', '#9C84D6', 'ラベンダー'], ['#FBE3EC', '#D97A9C', 'ピンク'], ['#E6F2DA', '#86B45E', 'グリーン']];
+    const colors = pairs.map((p, i) => {
+      const on = s.color === i;
+      return {
+        on: on, label: p[2],
+        pick: () => this.setState({ color: i }),
+        style: 'width: 44px; height: 44px; border-radius: 50%; border: none; padding: 0; background: ' + (on ? '#FFFFFF' : 'transparent') + '; box-shadow: ' + (on ? '0 0 0 2px #3A3440' : 'none') + '; display: flex; align-items: center; justify-content: center; cursor: pointer',
+        dot: 'width: 32px; height: 32px; border-radius: 50%; box-sizing: border-box; background: ' + p[1] + '; border: 6px solid ' + p[0]
+      };
+    });
+    const MAX = { d: 1, w: 7, m: 31 };
+    const LEN = { w: 7, m: 30 };
+    const segOn = 'height: 40px; border: none; border-radius: 999px; background: #FDE3DA; color: #3A3440; font-size: 14px; font-weight: 700; cursor: pointer';
+    const segOff = 'height: 40px; border: none; border-radius: 999px; background: transparent; color: #6E6676; font-size: 14px; cursor: pointer';
+    const periods = [['d', '毎日'], ['w', '週ごと'], ['m', '月ごと']].map((p) => ({
+      label: p[1], on: s.period === p[0], style: s.period === p[0] ? segOn : segOff,
+      pick: () => this.setState({ period: p[0], count: p[0] === 'd' ? 1 : (p[0] === 'w' ? 3 : 2) })
+    }));
+    let guide = '毎日1回', guideNote = '1日休んでも、週と月のふりかえりで全体を見られます';
+    if (s.period !== 'd') {
+      const x = LEN[s.period] / s.count;
+      if (x <= 1.15) guide = 'ほぼ毎日';
+      else if (Math.abs(x - Math.round(x)) < 0.15) guide = Math.round(x) + '日に1回';
+      else guide = Math.floor(x) + '〜' + Math.ceil(x) + '日に1回';
+      guideNote = 'いつやるかは自由。遅れぎみのときだけお知らせします';
+    }
+    const dayNames = ['月', '火', '水', '木', '金', '土', '日'];
+    const dOn = 'height: 44px; border-radius: 50%; border: none; background: #E07A5F; color: #FFFFFF; font-size: 14px; font-weight: 700; cursor: pointer';
+    const dOff = 'height: 44px; border-radius: 50%; border: none; background: #FFFFFF; color: #3A3440; font-size: 14px; cursor: pointer; box-shadow: 0 2px 8px rgba(120, 90, 60, 0.08)';
+    const days = dayNames.map((n, i) => {
+      const on = !!s.days[i + 1];
+      return { label: n, on: on, style: on ? dOn : dOff, toggle: () => this.setState({ days: Object.assign({}, this.state.days, { [i + 1]: !on }) }) };
+    });
+    const R = [
+      ['off', 'お知らせしない', ''],
+      ['late', '遅れぎみのときだけ', 'ペースが目安より遅れたら、朝に1回だけ'],
+      ['time', '決まった時刻に', 'やりやすい曜日の 19:00']
+    ];
+    const reminders = R.map((r, k) => {
+      const on = s.remind === r[0];
+      return {
+        label: r[1], sub: r[2] || '自分のペースで進めます', on: on,
+        pick: () => this.setState({ remind: r[0] }),
+        divider: k < R.length - 1 ? '1px solid #F0EAE3' : 'none',
+        dotStyle: 'width: 22px; height: 22px; border-radius: 50%; box-sizing: border-box; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border: 2px solid ' + (on ? '#B5502F' : '#D9D0C6'),
+        innerStyle: 'width: 10px; height: 10px; border-radius: 50%; background: ' + (on ? '#B5502F' : 'transparent')
+      };
+    });
+    return {
+      title: isNew ? '新しいルーティーン' : 'ルーティーンを編集',
+      saveLabel: isNew ? '追加' : '保存',
+      nameValue: isNew ? '' : 'ジム',
+      isEdit: !isNew, colors: colors, periods: periods, days: days, reminders: reminders,
+      isWeek: s.period === 'w', canStep: s.period !== 'd', isDaily: s.period === 'd',
+      count: s.count, unitPrefix: { d: '1日に', w: '1週間に', m: '1か月に' }[s.period], guide: guide, guideNote: guideNote,
+      inc: () => this.setState({ count: Math.min(this.state.count + 1, MAX[this.state.period]) }),
+      dec: () => this.setState({ count: Math.max(this.state.count - 1, 1) })
+    };
+  }
+}
+</script>
+</body>
+</html>
