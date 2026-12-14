@@ -21,6 +21,14 @@ class PaceTest {
     private val monday = WeekStart.MONDAY
 
     @Test
+    fun activeTodayExcludesPausedArchivedAndFutureRoutines() {
+        assertEquals(true, routine.isActiveOn(first, emptyList()))
+        assertEquals(false, routine.isActiveOn(first, listOf(pause)))
+        assertEquals(false, routine.copy(archivedAt = now).isActiveOn(first, emptyList()))
+        assertEquals(false, routine.isActiveOn(first.minusDays(1), emptyList()))
+    }
+
+    @Test
     fun startsMidMonthAndRoundsTwoPointFiveUp() {
         val late = routine.copy(createdAt = created.plusDays(15))
         val today = first.plusDays(15)

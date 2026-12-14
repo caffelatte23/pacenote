@@ -11,6 +11,46 @@
     <string name="settings">設定</string>
     <string name="archive">アーカイブ一覧</string>
     <string name="onboarding">ようこそ</string>
+
+    <string name="now_date">M月d日（E）</string>
+    <string name="now_hello">今日も\nマイペースで。</string>
+    <string name="now_week">今週</string>
+    <string name="now_month">今月</string>
+    <string name="now_remaining">あと%1$d日</string>
+    <string name="now_count">%1$d/%2$d</string>
+    <string name="now_daily">今日のこと</string>
+    <string name="now_yes">できた</string>
+    <string name="now_no">未完了</string>
+    <string name="now_late">ちょっと急ぎたい</string>
+    <string name="now_slow">すこし遅れ</string>
+    <string name="now_late_lead">目安より少しゆっくりめです</string>
+    <string name="now_ok">いい調子</string>
+    <string name="now_ok_lead">このままのペースで大丈夫</string>
+    <string name="now_weekly">週%1$d回 · あと%2$d日</string>
+    <string name="now_monthly">月%1$d回 · あと%2$d日</string>
+    <string name="now_hint">あと%1$d回、%2$d日のうちに</string>
+    <string name="now_pace">%1$d回中%2$d回、目安%3$.1f回</string>
+    <string name="now_log">%1$sを1回記録</string>
+    <string name="now_plus">＋1</string>
+    <string name="now_logged">%1$sを記録しました（%2$d/%3$d）</string>
+    <string name="now_undo">取り消す</string>
+    <string name="now_done">今期はできた</string>
+    <string name="now_all">今週も今月も、全部できました</string>
+    <string name="now_bonus">ここからは、おまけの分です。</string>
+    <string name="now_empty">最初のルーティーンを作りましょう</string>
+    <string name="now_intro">「週に3回」「月に2回」くらいの、\nゆるい目標で大丈夫です。</string>
+    <string name="now_add">ルーティーンを追加</string>
+    <string name="now_examples">例から選ぶ</string>
+    <string name="now_error">記録を更新できませんでした</string>
+    <string name="now_check">✓</string>
+    <string-array name="now_examples">
+        <item>ジム 週2回</item>
+        <item>読書 週3回</item>
+        <item>ストレッチ 毎日</item>
+        <item>部屋の掃除 月2回</item>
+        <item>家計簿 月2回</item>
+    </string-array>
+
     <string name="manage_count">%1$dつ続けています</string>
     <string name="manage_add">＋ 追加</string>
     <string name="manage_all">すべて</string>

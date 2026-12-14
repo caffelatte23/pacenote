@@ -56,7 +56,12 @@ internal fun PacenoteApp(modifier: Modifier = Modifier) {
     val selected = tabs.find { entry?.destination?.hasRoute(it.route::class) == true }
     Column(modifier.fillMaxSize().background(LocalPacenoteColors.current.bg)) {
         NavHost(controller, startDestination = Now, modifier = Modifier.weight(1f).safeDrawingPadding()) {
-            screen<Now>("now", R.string.now)
+            composable<Now>(deepLinks = listOf(navDeepLink<Now>(basePath = "pacenote://app/now"))) {
+                NowScreen(
+                    onDetail = { controller.navigate(Detail(it.value.toString())) },
+                    onAdd = { controller.navigate(Add) },
+                )
+            }
             screen<Summary>("summary", R.string.summary)
             composable<Routines>(deepLinks = listOf(navDeepLink<Routines>(basePath = "pacenote://app/routines"))) {
                 RoutinesScreen(onNavigate = { controller.navigate(it) })
