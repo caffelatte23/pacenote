@@ -25,7 +25,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], application = PacenoteApplication::class)
+@Config(sdk = [35], application = ReturningApplication::class)
 class NowScreenTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()

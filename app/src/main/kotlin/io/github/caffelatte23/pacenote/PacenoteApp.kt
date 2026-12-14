@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
@@ -23,6 +25,7 @@ import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import io.github.caffelatte23.pacenote.theme.LocalPacenoteColors
 import io.github.caffelatte23.pacenote.theme.PacenoteFonts
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.Serializable
 
 @Serializable internal data object Now
@@ -51,11 +54,27 @@ import kotlinx.serialization.Serializable
 
 @Composable
 internal fun PacenoteApp(modifier: Modifier = Modifier) {
+    val app = LocalContext.current.applicationContext as PacenoteApplication
+    val completed by produceState<Boolean?>(if (app.skipOnboarding) true else null, app) {
+        if (!app.skipOnboarding) {
+            val settings = app.container.repository.settings
+            value = settings.setting("onboarded").first() == "true"
+        }
+    }
+    val ready = completed ?: return
+    AppNavigation(if (ready) Now else Onboarding, modifier)
+}
+
+@Composable
+private fun AppNavigation(
+    initial: Any,
+    modifier: Modifier = Modifier,
+) {
     val controller = rememberNavController()
     val entry by controller.currentBackStackEntryAsState()
     val selected = tabs.find { entry?.destination?.hasRoute(it.route::class) == true }
     Column(modifier.fillMaxSize().background(LocalPacenoteColors.current.bg)) {
-        NavHost(controller, startDestination = Now, modifier = Modifier.weight(1f).safeDrawingPadding()) {
+        NavHost(controller, startDestination = initial, modifier = Modifier.weight(1f).safeDrawingPadding()) {
             composable<Now>(deepLinks = listOf(navDeepLink<Now>(basePath = "pacenote://app/now"))) {
                 NowScreen(
                     onDetail = { controller.navigate(Detail(it.value.toString())) },
@@ -83,7 +102,16 @@ internal fun PacenoteApp(modifier: Modifier = Modifier) {
             composable<Archive>(deepLinks = listOf(navDeepLink<Archive>(basePath = "pacenote://app/archive"))) {
                 ArchiveScreen(onClose = { controller.navigateUp() })
             }
-            screen<Onboarding>("onboarding", R.string.onboarding)
+            composable<Onboarding>(
+                deepLinks = listOf(navDeepLink<Onboarding>(basePath = "pacenote://app/onboarding")),
+            ) {
+                OnboardingScreen(onDone = {
+                    controller.navigate(Now) {
+                        popUpTo<Onboarding> { inclusive = true }
+                        launchSingleTop = true
+                    }
+                })
+            }
         }
         if (selected != null) {
             BottomTabs(selected, onSelect = { tab ->
