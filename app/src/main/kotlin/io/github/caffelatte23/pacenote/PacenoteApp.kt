@@ -1,0 +1,100 @@
+package io.github.caffelatte23.pacenote
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navDeepLink
+import androidx.navigation.toRoute
+import io.github.caffelatte23.pacenote.theme.LocalPacenoteColors
+import io.github.caffelatte23.pacenote.theme.PacenoteFonts
+import kotlinx.serialization.Serializable
+
+@Serializable internal data object Now
+
+@Serializable internal data object Summary
+
+@Serializable internal data object Routines
+
+@Serializable internal data class Detail(
+    val routineId: String,
+)
+
+@Serializable internal data class Edit(
+    val routineId: String,
+)
+
+@Serializable internal data object Add
+
+@Serializable internal data object ThemePicker
+
+@Serializable internal data object Settings
+
+@Serializable internal data object Archive
+
+@Serializable internal data object Onboarding
+
+@Composable
+internal fun PacenoteApp(modifier: Modifier = Modifier) {
+    val controller = rememberNavController()
+    val entry by controller.currentBackStackEntryAsState()
+    val selected = tabs.find { entry?.destination?.hasRoute(it.route::class) == true }
+    Column(modifier.fillMaxSize().background(LocalPacenoteColors.current.bg)) {
+        NavHost(controller, startDestination = Now, modifier = Modifier.weight(1f).safeDrawingPadding()) {
+            screen<Now>("now", R.string.now)
+            screen<Summary>("summary", R.string.summary)
+            screen<Routines>("routines", R.string.routines)
+            screen<Detail>("detail", R.string.detail) { it.routineId }
+            screen<Edit>("edit", R.string.edit) { it.routineId }
+            screen<Add>("add", R.string.add)
+            screen<ThemePicker>("theme", R.string.theme_picker)
+            screen<Settings>("settings", R.string.settings)
+            screen<Archive>("archive", R.string.archive)
+            screen<Onboarding>("onboarding", R.string.onboarding)
+        }
+        if (selected != null) {
+            BottomTabs(selected, onSelect = { tab ->
+                controller.navigate(tab.route) {
+                    popUpTo<Now> { saveState = true }
+                    launchSingleTop = true
+                    restoreState = true
+                }
+            })
+        }
+    }
+}
+
+private inline fun <reified T : Any> NavGraphBuilder.screen(
+    path: String,
+    title: Int,
+    crossinline routineId: (T) -> String = { "" },
+) {
+    composable<T>(deepLinks = listOf(navDeepLink<T>(basePath = "pacenote://app/$path"))) { entry ->
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            BasicText(
+                stringResource(title, routineId(entry.toRoute<T>())),
+                style =
+                    TextStyle(
+                        color = LocalPacenoteColors.current.ink,
+                        fontFamily = PacenoteFonts.zenMaruGothic,
+                        textAlign = TextAlign.Center,
+                    ),
+            )
+        }
+    }
+}
