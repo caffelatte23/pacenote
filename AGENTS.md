@@ -18,9 +18,23 @@
 
 git フックは hk（`hk.pkl`、`hk install` で有効化）。コミット時に整形と detekt、push 時に CI と同じ全チェックが走る。GitHub Actions は PR のときだけ動かす。
 
+## テスト
+
+全モジュールで JUnit 4 を使う。①〜③は `mise run check`（CI 共通）で実行する。
+
+| 層 | 置き場所 | 個別に実行 |
+| --- | --- | --- |
+| ① 純粋なロジック（JVM） | `core/src/test` | `gradlew :core:test` |
+| ② Android を模す単体テスト（Robolectric） | `data/src/test` | `gradlew :data:testDebugUnitTest` |
+| ③ 画面（Robolectric 上の Compose UI Test） | `app/src/test` | `gradlew :app:testDebugUnitTest` |
+| ④ 主要な操作の流れだけを通す E2E（Compose UI Test ＋ UI Automator） | `app/src/androidTest` | 実機を接続して `mise run e2e`（CI 対象外） |
+
+`gradlew :koverHtmlReport` で①〜③の行カバレッジをまとめ、`build/reports/kover/html/index.html` で確認する。`check` では core 単体の行カバレッジが 98% 未満なら失敗する。
+
 ## 守ること
 
 - `docs/` が仕様の正本。仕様と食い違う実装をしない
 - 仕様を変える必要があるときは、実装する前に確認する。合意したら `docs/` も同じプルリクエストで更新する
 - 色は `tokens.json` のトークン名で参照し、カラーコードを直書きしない
 - core モジュールは Android の API に依存させない
+- issue のラベル `strict` は、pstack の poteto-mode スキルで厳格に進める（Claude Code・Codex 共通）。`needs-human-review` は人間がレビューするまでマージしない
