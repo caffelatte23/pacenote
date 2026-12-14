@@ -283,4 +283,10 @@
         <item>暗い場所でもまぶしくない</item>
         <item>色をおさえて、すっきり</item>
     </string-array>
+    <string name="backup_warning">今のルーティーン、記録、設定をすべてファイルの内容に置き換えます。この操作は取り消せません。</string>
+    <string name="backup_replace">置き換える</string>
+    <string name="backup_saved">ファイルに書き出しました</string>
+    <string name="backup_restored">ファイルから読み込みました</string>
+    <string name="backup_export_error">書き出せませんでした。保存先を確認してください。</string>
+    <string name="backup_import_error">読み込めませんでした。バックアップファイルを確認してください。</string>
 </resources>

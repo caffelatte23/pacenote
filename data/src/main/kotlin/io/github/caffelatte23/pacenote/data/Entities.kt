@@ -6,6 +6,7 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
+@kotlinx.serialization.Serializable
 @Entity(
     tableName = "routine",
 )
@@ -23,6 +24,7 @@ internal data class RoutineEntity(
     @ColumnInfo(name = "deleted_at") val deletedAt: String?,
 )
 
+@kotlinx.serialization.Serializable
 @Entity(
     tableName = "routine_target",
     foreignKeys = [
@@ -45,6 +47,7 @@ internal data class TargetEntity(
     @ColumnInfo(name = "deleted_at") val deletedAt: String?,
 )
 
+@kotlinx.serialization.Serializable
 @Entity(
     tableName = "log",
     foreignKeys = [
@@ -67,6 +70,7 @@ internal data class LogEntity(
     @ColumnInfo(name = "deleted_at") val deletedAt: String?,
 )
 
+@kotlinx.serialization.Serializable
 @Entity(
     tableName = "pause",
     foreignKeys = [
@@ -88,6 +92,7 @@ internal data class PauseEntity(
     @ColumnInfo(name = "deleted_at") val deletedAt: String?,
 )
 
+@kotlinx.serialization.Serializable
 @Entity(
     tableName = "setting",
 )

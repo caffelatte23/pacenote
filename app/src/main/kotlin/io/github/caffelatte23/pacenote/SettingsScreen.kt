@@ -1,5 +1,9 @@
 package io.github.caffelatte23.pacenote
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
+import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,11 +38,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import io.github.caffelatte23.pacenote.core.LateTolerance
 import io.github.caffelatte23.pacenote.core.WeekStart
 import io.github.caffelatte23.pacenote.theme.LocalPacenoteColors
 import io.github.caffelatte23.pacenote.theme.LocalSettings
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 internal typealias SaveSetting = (String, String) -> Unit
 
@@ -272,20 +281,77 @@ private fun Notifications(save: SaveSetting) {
 
 @Composable
 private fun Backup() {
-    val colors = LocalPacenoteColors.current
+    val context = LocalContext.current
+    val backup = (context.applicationContext as PacenoteApplication).container.repository.backup
+    val resolver = context.contentResolver
+    val scope = rememberCoroutineScope()
+    var pending by rememberSaveable { mutableStateOf<Uri?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<Int?>(null) }
+
+    fun transfer(
+        success: Int,
+        failure: Int,
+        action: suspend () -> Unit,
+    ) {
+        busy = true
+        message = null
+        scope.launch {
+            val result = runCatching { withContext(Dispatchers.IO) { action() } }
+            ensureActive()
+            message = if (result.isSuccess) success else failure
+            busy = false
+        }
+    }
+
+    val export =
+        rememberLauncherForActivityResult(CreateDocument("application/json")) { uri ->
+            if (uri != null) {
+                transfer(R.string.backup_saved, R.string.backup_export_error) {
+                    val json = backup.exportJson()
+                    checkNotNull(resolver.openOutputStream(uri, "wt")).bufferedWriter().use { it.write(json) }
+                }
+            }
+        }
+    val open = rememberLauncherForActivityResult(OpenDocument()) { pending = it }
     Section(R.string.settings_data) {
         Description(R.string.settings_backup, stringResource(R.string.settings_backup_note))
-        // shortcut: ファイルの書き出しと読み込みは #23 で有効にする。
-        for (action in listOf(R.string.settings_export, R.string.settings_import)) {
-            Divider()
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .clickable(enabled = false) {
-                    }.heightIn(min = 52.dp),
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                Label(stringResource(action), color = colors.muted)
+        Divider()
+        RoutineAction(R.string.settings_export, enabled = !busy) { export.launch("pacenote.json") }
+        Divider()
+        RoutineAction(R.string.settings_import, enabled = !busy) { open.launch(arrayOf("application/json")) }
+        message?.let { Label(stringResource(it)) }
+    }
+    pending?.let { uri ->
+        RestoreConfirmation({ pending = null }) {
+            pending = null
+            transfer(R.string.backup_restored, R.string.backup_import_error) {
+                backup.restore(checkNotNull(resolver.openInputStream(uri)).bufferedReader().use { it.readText() })
+            }
+        }
+    }
+}
+
+@Composable
+private fun RestoreConfirmation(
+    dismiss: () -> Unit,
+    restore: () -> Unit,
+) {
+    val colors = LocalPacenoteColors.current
+    Dialog(dismiss) {
+        Column(
+            Modifier
+                .background(
+                    colors.surface,
+                    RoundedCornerShape(24.dp),
+                ).verticalScroll(rememberScrollState())
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Label(stringResource(R.string.backup_warning), size = 16)
+            Row {
+                RoutineAction(R.string.dismiss_action, Modifier.weight(1f), action = dismiss)
+                RoutineAction(R.string.backup_replace, Modifier.weight(1f), highlighted = true, action = restore)
             }
         }
     }

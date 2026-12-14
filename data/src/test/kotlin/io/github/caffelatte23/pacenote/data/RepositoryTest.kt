@@ -43,6 +43,73 @@ class RepositoryTest {
         }
     private val walk = RoutineInput("Walk", 0, emptySet(), Reminder.Off, "a", Period.WEEK, 2)
 
+    @Test
+    fun backupReplacesAllTablesIncludingCancelledLogs() =
+        runBlocking {
+            val empty = repo.backup.exportJson()
+            val id = repo.saveRoutine(walk, monday)
+            repo.cancelLog(repo.addLog(id))
+            repo.pause(id, today)
+            repo.settings.save("theme", "mint")
+            val json = repo.backup.exportJson()
+            assertTrue(json.contains("Walk"))
+            assertTrue(
+                db
+                    .dao()
+                    .backupLogs()
+                    .single()
+                    .deletedAt != null,
+            )
+            repo.backup.restore(empty)
+            assertEquals(empty, repo.backup.exportJson())
+            repo.backup.restore(json)
+            assertEquals(json, repo.backup.exportJson())
+            assertTrue(
+                db
+                    .dao()
+                    .backupLogs()
+                    .single()
+                    .deletedAt != null,
+            )
+        }
+
+    @Test
+    fun invalidBackupLeavesOriginalDataUntouched() =
+        runBlocking {
+            val id = repo.saveRoutine(walk, monday)
+            repo.addLog(id)
+            repo.settings.save("theme", "mint")
+            val json = repo.backup.exportJson()
+            val key = id.value.toString()
+            for (bad in listOf(
+                json.dropLast(1),
+                json.replace("\"version\":1", "\"version\":2"),
+                json.replace("\"name\":\"Walk\",", ""),
+                json.replace("\"targetCount\":2", "\"targetCount\":\"2\""),
+                json.replace(key, "invalid"),
+                json.replace(today.toString(), "2026-02-30"),
+                json.replaceFirst(key, uuidV7(now.toInstant(), Random(42)).value.toString()),
+                json.replace("mint", "unknown"),
+            )) {
+                assertTrue(runCatching { repo.backup.restore(bad) }.isFailure)
+                assertEquals(json, repo.backup.exportJson())
+            }
+        }
+
+    @Test
+    fun failedInsertRollsBackReplacement() =
+        runBlocking {
+            repo.saveRoutine(walk, monday)
+            val json = repo.backup.exportJson()
+            repo.settings.save("theme", "mint")
+            val before = repo.backup.exportJson()
+            db.openHelper.writableDatabase.execSQL(
+                "CREATE TRIGGER fail BEFORE INSERT ON routine_target BEGIN SELECT RAISE(ABORT, 'error'); END",
+            )
+            assertTrue(runCatching { repo.backup.restore(json) }.isFailure)
+            assertEquals(before, repo.backup.exportJson())
+        }
+
     @After
     fun close() = db.close()
 

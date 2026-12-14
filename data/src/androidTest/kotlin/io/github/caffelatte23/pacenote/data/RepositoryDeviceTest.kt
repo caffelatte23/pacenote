@@ -15,6 +15,30 @@ import kotlin.random.Random
 
 class RepositoryDeviceTest {
     @Test
+    fun backupFileRoundTrip() =
+        runBlocking {
+            val context = InstrumentationRegistry.getInstrumentation().targetContext
+            val db = Room.inMemoryDatabaseBuilder(context, PacenoteDatabase::class.java).build()
+            val file = java.io.File.createTempFile("pacenote", ".json", context.cacheDir)
+            try {
+                val repo = PacenoteRepository(db, OffsetDateTime::now, Random.Default) {}
+                val input = RoutineInput("散歩", 0, emptySet(), Reminder.Off, "a", Period.WEEK, 2)
+                val id = repo.saveRoutine(input, WeekStart.MONDAY)
+                repo.cancelLog(repo.addLog(id))
+                repo.pause(id, java.time.LocalDate.now())
+                repo.settings.save("theme", "mint")
+                val before = repo.backup.exportJson()
+                file.writeText(before)
+                repo.settings.save("theme", "night")
+                repo.backup.restore(file.readText())
+                assertEquals(before, repo.backup.exportJson())
+            } finally {
+                db.close()
+                file.delete()
+            }
+        }
+
+    @Test
     fun recordAndCancel() =
         runBlocking {
             val context = InstrumentationRegistry.getInstrumentation().targetContext

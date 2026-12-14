@@ -1,8 +1,11 @@
 package io.github.caffelatte23.pacenote
 
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
@@ -16,10 +19,12 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import io.github.caffelatte23.pacenote.core.Period
 import io.github.caffelatte23.pacenote.core.WeekStart
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.time.LocalDate
 
@@ -66,7 +71,28 @@ class SettingsScreenTest {
         compose.onNodeWithText("お知らせを使う").performScrollTo().performClick()
         await(hasText("09:00") and isNotEnabled())
         compose.onNodeWithText("お知らせを使う").assertIsOff()
-        compose.onNodeWithText("ファイルに書き出す").assertIsNotEnabled()
+        compose.onNodeWithText("ファイルに書き出す").assertIsEnabled()
+        compose.onNodeWithText("ファイルから読み込む").assertIsEnabled()
+    }
+
+    @Test
+    fun importRequiresConfirmationAndReportsInvalidJson() {
+        open("設定")
+        val activity = compose.activity
+        val shadow = shadowOf(activity)
+        val uri = Uri.parse("content://backup/invalid.json")
+        shadowOf(activity.contentResolver).registerInputStream(uri, "{}".byteInputStream())
+        repeat(2) { index ->
+            compose.onNodeWithText("ファイルから読み込む").performScrollTo().performClick()
+            compose.runOnIdle {
+                val request = shadow.nextStartedActivityForResult.intent
+                assertEquals(Intent.ACTION_OPEN_DOCUMENT, request.action)
+                shadow.receiveResult(request, Activity.RESULT_OK, Intent().setData(uri))
+            }
+            awaitText("置き換える")
+            compose.onNodeWithText(if (index == 0) "やめる" else "置き換える").performClick()
+        }
+        awaitText("読み込めませんでした。バックアップファイルを確認してください。")
     }
 
     @Test
