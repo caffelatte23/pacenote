@@ -40,6 +40,7 @@ class SummaryScreenTest {
                 WeekStart.MONDAY,
             )
         }
+        awaitText("ふりかえり")
         compose.onNodeWithText("ふりかえり").performClick()
         awaitText("対象のルーティーンがありません")
         compose.onNodeWithText("これまでの12週").performScrollTo()
