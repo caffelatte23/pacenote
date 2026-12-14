@@ -33,7 +33,7 @@ data class Pace(
 fun Iterable<Pace>.sortedByUrgency(): List<Pace> =
     filter { it.urgency != null }.sortedWith(compareByDescending<Pace> { it.urgency }.thenBy { it.routine.sortOrder })
 
-internal fun Routine.targetOn(
+fun Routine.targetOn(
     date: LocalDate,
     targets: List<Target>,
 ): Target? =
