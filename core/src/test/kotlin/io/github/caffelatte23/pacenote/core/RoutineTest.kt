@@ -1,7 +1,7 @@
 package io.github.caffelatte23.pacenote.core
 
-import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.assertThrows
+import org.junit.Assert.assertThrows
+import org.junit.Test
 import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
@@ -23,10 +23,10 @@ class RoutineTest {
     @Test
     fun validatesNameAndColor() {
         routine.copy(colorSlot = 6)
-        assertThrows<IllegalArgumentException> { routine.copy(name = "") }
-        assertThrows<IllegalArgumentException> { routine.copy(name = routine.name + "a") }
-        assertThrows<IllegalArgumentException> { routine.copy(colorSlot = -1) }
-        assertThrows<IllegalArgumentException> { routine.copy(colorSlot = 7) }
+        assertThrows(IllegalArgumentException::class.java) { routine.copy(name = "") }
+        assertThrows(IllegalArgumentException::class.java) { routine.copy(name = routine.name + "a") }
+        assertThrows(IllegalArgumentException::class.java) { routine.copy(colorSlot = -1) }
+        assertThrows(IllegalArgumentException::class.java) { routine.copy(colorSlot = 7) }
     }
 
     @Test
@@ -34,6 +34,6 @@ class RoutineTest {
         val start = LocalDate.parse("2024-02-29")
         val pause = Pause(id, routine.id, start, null, Instant.EPOCH)
         pause.copy(endOn = start)
-        assertThrows<IllegalArgumentException> { pause.copy(endOn = start.minusDays(1)) }
+        assertThrows(IllegalArgumentException::class.java) { pause.copy(endOn = start.minusDays(1)) }
     }
 }

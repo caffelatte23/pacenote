@@ -2,6 +2,7 @@ import io.gitlab.arturbosch.detekt.extensions.DetektExtension
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
 
 plugins {
+    alias(libs.plugins.kover)
     base
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.library) apply false
@@ -42,4 +43,10 @@ subprojects {
     tasks.withType<KotlinCompilationTask<*>>().configureEach {
         compilerOptions.allWarningsAsErrors = true
     }
+}
+
+dependencies {
+    kover(project(":core"))
+    kover(project(":data"))
+    kover(project(":app"))
 }

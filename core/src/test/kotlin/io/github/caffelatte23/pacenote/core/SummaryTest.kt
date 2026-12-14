@@ -1,28 +1,30 @@
 package io.github.caffelatte23.pacenote.core
 
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Test
-import org.junit.jupiter.params.ParameterizedTest
-import org.junit.jupiter.params.provider.CsvSource
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.junit.runners.Parameterized
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneOffset
 import java.util.UUID
 
-class SummaryTest {
-    private val id = UuidV7(UUID.fromString("018f1234-5678-7123-8123-0123456789ab"))
-    private val other = UuidV7(UUID.fromString("018f1234-5678-7123-8123-0123456789ac"))
-    private val first = LocalDate.parse("2024-01-01")
-    private val created = first.atStartOfDay().atOffset(ZoneOffset.UTC)
-    private val now = Instant.EPOCH
-    private val routine = Routine(id, "walk", 0, emptySet(), Reminder.Late(LocalTime.of(8, 0)), "a", created, now)
-    private val week = Target(id, id, Period.WEEK, 1, first, now)
-    private val month = week.copy(period = Period.MONTH)
-    private val log = Log(id, id, first, created, LogSource.APP, now)
-    private val monday = WeekStart.MONDAY
-    private val late = requireNotNull(routine.paceOn(first, monday, listOf(week.copy(targetCount = 7))))
+abstract class SummaryFixture {
+    protected val id = UuidV7(UUID.fromString("018f1234-5678-7123-8123-0123456789ab"))
+    protected val other = UuidV7(UUID.fromString("018f1234-5678-7123-8123-0123456789ac"))
+    protected val first = LocalDate.parse("2024-01-01")
+    protected val created = first.atStartOfDay().atOffset(ZoneOffset.UTC)
+    protected val now = Instant.EPOCH
+    protected val routine = Routine(id, "walk", 0, emptySet(), Reminder.Late(LocalTime.of(8, 0)), "a", created, now)
+    protected val week = Target(id, id, Period.WEEK, 1, first, now)
+    protected val month = week.copy(period = Period.MONTH)
+    protected val log = Log(id, id, first, created, LogSource.APP, now)
+    protected val monday = WeekStart.MONDAY
+    protected val late = requireNotNull(routine.paceOn(first, monday, listOf(week.copy(targetCount = 7))))
+}
 
+class SummaryTest : SummaryFixture() {
     @Test
     fun capsEachRoutineAndRoundsOnlyTheSum() {
         val today = first.plusDays(1)
@@ -42,27 +44,6 @@ class SummaryTest {
         val removed = routine.copy(deletedAt = now).paceOn(today, monday, listOf(target))
         assertEquals(PeriodSummary(1, 1, 1.0 / 6), listOfNotNull(removed, pace).summary(Period.WEEK))
         assertEquals(emptyList<Routine>(), listOfNotNull(pace).morningReminders(today, emptyMap()))
-    }
-
-    @ParameterizedTest
-    @CsvSource(
-        "WEEK, MONDAY, 2024-01-07",
-        "WEEK, SUNDAY, 2024-01-13",
-        "MONTH, MONDAY, 2024-01-31",
-        "MONTH, MONDAY, 2024-02-29",
-        "MONTH, MONDAY, 2024-04-30",
-        "MONTH, MONDAY, 2025-02-28",
-    )
-    fun countsLogsOnEachSideOfPeriodEnd(
-        period: Period,
-        weekStart: WeekStart,
-        last: LocalDate,
-    ) {
-        val next = last.plusDays(1)
-        val targets = listOf(week.copy(period = period))
-        val logs = listOf(log.copy(occurredOn = last), log.copy(occurredOn = next), log.copy(occurredOn = next))
-        assertEquals(1, routine.paceOn(last, weekStart, targets, logs)?.actual)
-        assertEquals(2, routine.paceOn(next, weekStart, targets, logs)?.actual)
     }
 
     @Test
@@ -135,5 +116,35 @@ class SummaryTest {
                 late.copy(urgency = null),
             )
         assertEquals(emptyList<Routine>(), excluded.morningReminders(first, emptyMap()))
+    }
+}
+
+@RunWith(Parameterized::class)
+class PeriodEndTest(
+    private val period: Period,
+    private val weekStart: WeekStart,
+    private val last: LocalDate,
+) : SummaryFixture() {
+    @Test
+    fun countsLogsOnEachSideOfPeriodEnd() {
+        val next = last.plusDays(1)
+        val targets = listOf(week.copy(period = period))
+        val logs = listOf(log.copy(occurredOn = last), log.copy(occurredOn = next), log.copy(occurredOn = next))
+        assertEquals(1, routine.paceOn(last, weekStart, targets, logs)?.actual)
+        assertEquals(2, routine.paceOn(next, weekStart, targets, logs)?.actual)
+    }
+
+    companion object {
+        @JvmStatic
+        @Parameterized.Parameters(name = "{0}, {1}, {2}")
+        fun cases() =
+            listOf(
+                arrayOf<Any>(Period.WEEK, WeekStart.MONDAY, LocalDate.parse("2024-01-07")),
+                arrayOf<Any>(Period.WEEK, WeekStart.SUNDAY, LocalDate.parse("2024-01-13")),
+                arrayOf<Any>(Period.MONTH, WeekStart.MONDAY, LocalDate.parse("2024-01-31")),
+                arrayOf<Any>(Period.MONTH, WeekStart.MONDAY, LocalDate.parse("2024-02-29")),
+                arrayOf<Any>(Period.MONTH, WeekStart.MONDAY, LocalDate.parse("2024-04-30")),
+                arrayOf<Any>(Period.MONTH, WeekStart.MONDAY, LocalDate.parse("2025-02-28")),
+            )
     }
 }
