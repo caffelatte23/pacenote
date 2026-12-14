@@ -58,7 +58,9 @@ internal fun PacenoteApp(modifier: Modifier = Modifier) {
         NavHost(controller, startDestination = Now, modifier = Modifier.weight(1f).safeDrawingPadding()) {
             screen<Now>("now", R.string.now)
             screen<Summary>("summary", R.string.summary)
-            screen<Routines>("routines", R.string.routines)
+            composable<Routines>(deepLinks = listOf(navDeepLink<Routines>(basePath = "pacenote://app/routines"))) {
+                RoutinesScreen(onNavigate = { controller.navigate(it) })
+            }
             screen<Detail>("detail", R.string.detail) { it.routineId }
             screen<Edit>("edit", R.string.edit) { it.routineId }
             screen<Add>("add", R.string.add)
