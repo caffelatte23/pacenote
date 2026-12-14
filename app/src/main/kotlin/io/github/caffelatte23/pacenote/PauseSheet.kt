@@ -71,7 +71,7 @@ internal fun RoutineActions(
     routine: Routine,
     pauses: List<Pause>,
     repository: PacenoteRepository,
-    onClose: () -> Unit,
+    onArchive: (() -> Unit)? = null,
 ) {
     val today = LocalDate.now()
     val active = pauses.filter { it.covers(routine.id, today) }
@@ -97,17 +97,19 @@ internal fun RoutineActions(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (failed) ManageLabel(stringResource(R.string.edit_failed), 14.sp)
         if (active.isEmpty()) {
-            RoutineAction(R.string.pause_action, enabled = !busy) { open = true }
+            RoutineAction(R.string.detail_pause, enabled = !busy) { open = true }
         } else {
             ManageLabel(stringResource(R.string.manage_paused), 15.sp)
             RoutineAction(R.string.pause_resume, enabled = !busy) {
                 write { active.forEach { repository.resume(it.id) } }
             }
         }
-        RoutineAction(R.string.archive_action, enabled = !busy) {
-            write {
-                repository.setArchived(routine.id, true)
-                onClose()
+        if (onArchive != null) {
+            RoutineAction(R.string.archive_action, enabled = !busy) {
+                write {
+                    repository.setArchived(routine.id, true)
+                    onArchive()
+                }
             }
         }
     }

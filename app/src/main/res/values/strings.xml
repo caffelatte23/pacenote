@@ -101,7 +101,6 @@
     </string-array>
     <string name="theme_picker">きせかえ</string>
     <string name="settings">設定</string>
-    <string name="pause_action">しばらくお休みする</string>
     <string name="pause_title">%1$sをしばらくお休み</string>
     <string name="pause_help">お休み中は目安が減り、お知らせも止まります。まるごと休んだ週は「つづけて達成」が途切れません。</string>
     <string name="pause_week">1週間</string>

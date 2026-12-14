@@ -33,6 +33,22 @@ class DetailScreenTest {
         compose.waitUntil(timeout) { compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
     }
 
+    @Test fun pausesAndResumesDirectlyFromDetail() {
+        val container = (compose.activity.application as PacenoteApplication).container
+        runBlocking { container.seedSamples(compose.activity.resources) }
+        awaitText("今日のこと")
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("ジム"))
+        compose.onNodeWithText("ジム").performScrollTo().performClick()
+        awaitText("しばらくお休みする")
+        compose.onNodeWithText("しばらくお休みする").performScrollTo().performClick()
+        compose.onNodeWithText("ジムをしばらくお休み").assertExists()
+        compose.onNodeWithText("お休みする").performScrollTo().performClick()
+        awaitText("再開する")
+        compose.onNodeWithText("再開する").performScrollTo().performClick()
+        awaitText("しばらくお休みする")
+        compose.onNodeWithText("これまで").assertExists()
+    }
+
     @Test fun sampleHistoryTracksPastLogAndCancellation() {
         val container = (compose.activity.application as PacenoteApplication).container
         val today = LocalDate.now()
