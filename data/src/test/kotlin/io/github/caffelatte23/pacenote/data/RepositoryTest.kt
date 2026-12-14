@@ -199,6 +199,32 @@ class RepositoryTest {
         }
 
     @Test
+    fun permanentDeletionRequiresArchiveAndCascades() =
+        runBlocking {
+            val id = repo.saveRoutine(walk, monday)
+            repo.pause(id, today)
+            repo.addLog(id, today.minusDays(1))
+            repo.cancelLog(repo.addLog(id))
+            assertTrue(runCatching { repo.archive.delete(id) }.exceptionOrNull() is IllegalStateException)
+            repo.setArchived(id, true)
+            assertEquals(
+                1,
+                repo
+                    .archive.rows
+                    .first()
+                    .single()
+                    .total,
+            )
+            repo.archive.delete(id)
+            for (table in listOf("routine", "routine_target", "log", "pause")) {
+                db.openHelper.readableDatabase.query("SELECT COUNT(*) FROM $table").use {
+                    assertTrue(it.moveToFirst())
+                    assertEquals(0, it.getInt(0))
+                }
+            }
+        }
+
+    @Test
     fun resumeAndRestoreKeepHistory() =
         runBlocking {
             val id = repo.saveRoutine(walk, monday)

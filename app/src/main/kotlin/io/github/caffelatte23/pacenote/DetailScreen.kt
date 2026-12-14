@@ -28,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.caffelatte23.pacenote.core.Pace
+import io.github.caffelatte23.pacenote.core.Pause
 import io.github.caffelatte23.pacenote.core.Period
 import io.github.caffelatte23.pacenote.core.Routine
 import io.github.caffelatte23.pacenote.core.RoutineHistory
@@ -36,6 +37,7 @@ import io.github.caffelatte23.pacenote.core.WeekStart
 import io.github.caffelatte23.pacenote.core.historyOn
 import io.github.caffelatte23.pacenote.core.paceOn
 import io.github.caffelatte23.pacenote.core.targetOn
+import io.github.caffelatte23.pacenote.data.PacenoteRepository
 import io.github.caffelatte23.pacenote.data.RoutineData
 import io.github.caffelatte23.pacenote.theme.LocalPacenoteColors
 import kotlinx.coroutines.Dispatchers
@@ -57,6 +59,7 @@ internal data class DetailState(
     val target: Target,
     val pace: Pace?,
     val history: RoutineHistory,
+    val pauses: List<Pause>,
 ) {
     val created = routine.createdAt.toLocalDate()
 }
@@ -71,6 +74,7 @@ private fun RoutineData.detail(today: LocalDate): DetailState? {
         target,
         routine.paceOn(today, WeekStart.MONDAY, targets, logs, pauses),
         routine.historyOn(today, WeekStart.MONDAY, targets, logs, pauses),
+        pauses,
     )
 }
 
@@ -103,7 +107,7 @@ internal fun DetailScreen(
         DetailHeader(onBack, if (state != null) onEdit else null)
         if (error) Label(stringResource(R.string.now_error), Modifier.padding(12.dp), color = colors.lateFg)
         if (state != null) {
-            DetailContent(state, onEdit) { date ->
+            DetailContent(state, repository) { date ->
                 if (!busy && today == LocalDate.now() && date in state.created..today) {
                     busy = true
                     error = false
@@ -141,7 +145,7 @@ internal fun DayOfWeek.shortName() = getDisplayName(TextStyle.SHORT, Locale.JAPA
 @Composable
 private fun DetailContent(
     state: DetailState,
-    onEdit: () -> Unit,
+    repository: PacenoteRepository,
     toggle: (LocalDate) -> Unit,
 ) {
     val colors = LocalPacenoteColors.current
@@ -182,15 +186,9 @@ private fun DetailContent(
         DetailProgress(state, toggle)
         DetailCalendar(state, toggle)
         DetailHistory(state)
-        // shortcut: open edit until the pause screen ships in #16.
-        Label(
-            stringResource(R.string.detail_pause),
-            Modifier
-                .align(Alignment.CenterHorizontally)
-                .clickable(onClick = onEdit)
-                .padding(16.dp),
-            color = colors.muted,
-        )
+        if (routine.archivedAt == null) {
+            RoutineActions(routine, state.pauses, repository)
+        }
     }
 }
 

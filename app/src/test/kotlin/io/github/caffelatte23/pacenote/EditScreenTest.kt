@@ -54,14 +54,102 @@ class EditScreenTest {
             repository.observe(today..today).first()
         }
 
-    @Test
-    fun rejectsBlankAndLongNamesThenAppendsWithSelectedOptions() {
+    private fun awaitLabel(label: String) {
+        compose.waitUntil(
+            timeoutMillis = 5_000,
+        ) { compose.onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    private fun createWalk() =
         runBlocking {
             repository.saveRoutine(
                 RoutineInput("散歩", 0, emptySet(), Reminder.Off, "z", Period.DAY, 1),
                 WeekStart.MONDAY,
             )
         }
+
+    @Test
+    fun pauseOptionsCancelOpenAndResume() {
+        show(createWalk().value.toString())
+        click("しばらくお休みする")
+        compose.onNodeWithText("2週間").assertIsSelected()
+        click("1週間")
+        click("1か月")
+        click("やめる")
+        click("しばらくお休みする")
+        click("再開するまで")
+        click("お休みする")
+        awaitLabel("再開する")
+        assertEquals(
+            null,
+            runBlocking {
+                repository
+                    .observe(today..today)
+                    .first()
+                    .pauses
+                    .single()
+                    .endOn
+            },
+        )
+        click("再開する")
+        awaitLabel("しばらくお休みする")
+        assertEquals(
+            0,
+            runBlocking {
+                repository
+                    .observe(today..today)
+                    .first()
+                    .pauses.size
+            },
+        )
+    }
+
+    @Test
+    fun twoWeekPauseIncludesTodayAndEndsBeforeAutomaticResume() {
+        show(createWalk().value.toString())
+        click("しばらくお休みする")
+        click("お休みする")
+        awaitLabel("再開する")
+        val pause =
+            runBlocking {
+                repository
+                    .observe(today..today)
+                    .first()
+                    .pauses
+                    .single()
+            }
+        assertEquals(today, pause.startOn)
+        assertEquals(today.plusWeeks(2).minusDays(1), pause.endOn)
+    }
+
+    @Test
+    fun archiveRestoreCancelThenConfirmDeletion() {
+        val id = createWalk()
+        show(id.value.toString())
+        click("しまう（記録は残ります）")
+        assertEquals(id, saved().routines.single { it.archivedAt != null }.id)
+        val activity = compose.activity
+        compose.runOnUiThread {
+            activity.setContent { PacenoteTheme { ArchiveScreen(onClose = {}) } }
+        }
+        awaitLabel("戻す")
+        compose.onNodeWithText("戻す").performClick()
+        awaitLabel("しまったルーティーンはありません")
+        assertEquals(null, saved().routines.single().archivedAt)
+        runBlocking { repository.setArchived(id, true) }
+        awaitLabel("完全に削除")
+        compose.onNodeWithText("完全に削除").performClick()
+        compose.onNodeWithText("元に戻せません", substring = true).assertExists()
+        compose.onNodeWithText("やめる").performClick()
+        compose.onNodeWithText("完全に削除").performClick()
+        compose.onNodeWithText("削除する").performClick()
+        awaitLabel("しまったルーティーンはありません")
+        assertEquals(0, saved().routines.size)
+    }
+
+    @Test
+    fun rejectsBlankAndLongNamesThenAppendsWithSelectedOptions() {
+        createWalk()
         show()
         val name = compose.onNodeWithContentDescription("名前")
         for (invalid in listOf(" ", "あ".repeat(41))) {

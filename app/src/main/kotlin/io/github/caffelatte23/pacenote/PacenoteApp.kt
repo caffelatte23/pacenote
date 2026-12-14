@@ -78,7 +78,9 @@ internal fun PacenoteApp(modifier: Modifier = Modifier) {
             }
             screen<ThemePicker>("theme", R.string.theme_picker)
             screen<Settings>("settings", R.string.settings)
-            screen<Archive>("archive", R.string.archive)
+            composable<Archive>(deepLinks = listOf(navDeepLink<Archive>(basePath = "pacenote://app/archive"))) {
+                ArchiveScreen(onClose = { controller.navigateUp() })
+            }
             screen<Onboarding>("onboarding", R.string.onboarding)
         }
         if (selected != null) {

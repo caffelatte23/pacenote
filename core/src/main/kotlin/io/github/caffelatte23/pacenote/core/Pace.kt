@@ -97,7 +97,7 @@ fun Routine.isActiveOn(
 ): Boolean =
     archivedAt == null && deletedAt == null && date >= createdAt.toLocalDate() && pauses.none { it.covers(id, date) }
 
-internal fun Pause.covers(
+fun Pause.covers(
     id: UuidV7,
     date: LocalDate,
 ) = routineId == id && deletedAt == null && startOn <= date && (endOn == null || date <= endOn)

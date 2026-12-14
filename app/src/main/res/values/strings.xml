@@ -101,7 +101,36 @@
     </string-array>
     <string name="theme_picker">きせかえ</string>
     <string name="settings">設定</string>
-    <string name="archive">アーカイブ一覧</string>
+    <string name="pause_title">%1$sをしばらくお休み</string>
+    <string name="pause_help">お休み中は目安が減り、お知らせも止まります。まるごと休んだ週は「つづけて達成」が途切れません。</string>
+    <string name="pause_week">1週間</string>
+    <string name="pause_two">2週間</string>
+    <string name="pause_month">1か月</string>
+    <string name="pause_open">再開するまで</string>
+    <string name="pause_date">M月d日（E）</string>
+    <string name="pause_range">%1$s 〜 %2$s</string>
+    <string name="pause_from">%1$sから</string>
+    <string name="pause_auto">%1$sから自動で再開</string>
+    <string name="pause_manual">再開は自分で戻すまで待ちます</string>
+    <string name="pause_start">お休みする</string>
+    <string name="pause_resume">再開する</string>
+    <string name="dismiss_action">やめる</string>
+    <string name="archive_action">しまう（記録は残ります）</string>
+    <string name="archive">しまったルーティーン</string>
+    <string name="archive_help">記録はそのまま残っています。戻せば、また前と同じように使えます。</string>
+    <string name="archive_empty">しまったルーティーンはありません</string>
+    <string name="archive_hint">編集画面の「しまう」から、ここへ移せます</string>
+    <string name="archive_date">%1$d月%2$d日にしまった · 記録 %3$d回</string>
+    <string name="archive_week">週%1$d回 · %2$s</string>
+    <string name="archive_month">月%1$d回 · %2$s</string>
+    <string name="archive_day">毎日 · %1$s</string>
+    <string name="archive_restore">戻す</string>
+    <string name="archive_delete">完全に削除</string>
+    <string name="archive_confirm">%1$sを完全に削除しますか？</string>
+    <string name="archive_warning">これまでの記録、目標の履歴、お休みの設定もすべて消え、元に戻せません。</string>
+    <string name="archive_remove">削除する</string>
+    <string name="archive_restored">%1$sを戻しました</string>
+    <string name="archive_deleted">%1$sを削除しました</string>
     <string name="onboarding">ようこそ</string>
 
     <string name="now_date">M月d日（E）</string>
