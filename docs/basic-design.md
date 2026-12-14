@@ -58,6 +58,8 @@ Pacenote の仕様の正本。実装計画は GitHub の issue で管理する�
 - 削除は `deleted_at` による論理削除
 - 全テーブルに `updated_at`
 
+ルーティーンを完全削除すると、紐づく目標の履歴・記録・休止も削除する（ON DELETE CASCADE）。
+
 **routine**
 
 | 列 | 型 | 内容 |

@@ -25,7 +25,14 @@ internal data class RoutineEntity(
 
 @Entity(
     tableName = "routine_target",
-    foreignKeys = [ForeignKey(entity = RoutineEntity::class, parentColumns = ["id"], childColumns = ["routine_id"])],
+    foreignKeys = [
+        ForeignKey(
+            entity = RoutineEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["routine_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
     indices = [Index("routine_id")],
 )
 internal data class TargetEntity(
@@ -40,7 +47,14 @@ internal data class TargetEntity(
 
 @Entity(
     tableName = "log",
-    foreignKeys = [ForeignKey(entity = RoutineEntity::class, parentColumns = ["id"], childColumns = ["routine_id"])],
+    foreignKeys = [
+        ForeignKey(
+            entity = RoutineEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["routine_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
     indices = [Index("routine_id", "occurred_on")],
 )
 internal data class LogEntity(
@@ -55,7 +69,14 @@ internal data class LogEntity(
 
 @Entity(
     tableName = "pause",
-    foreignKeys = [ForeignKey(entity = RoutineEntity::class, parentColumns = ["id"], childColumns = ["routine_id"])],
+    foreignKeys = [
+        ForeignKey(
+            entity = RoutineEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["routine_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
     indices = [Index("routine_id")],
 )
 internal data class PauseEntity(

@@ -51,13 +51,36 @@ class DatabaseTest {
         }
     }
 
-    private fun withDao(test: suspend (PacenoteDao) -> Unit) =
+    private fun withDao(test: suspend PacenoteDatabase.(PacenoteDao) -> Unit) =
         runBlocking {
             val db = Room.inMemoryDatabaseBuilder(instrumentation.targetContext, PacenoteDatabase::class.java).build()
             try {
-                test(db.dao())
+                db.test(db.dao())
             } finally {
                 db.close()
+            }
+        }
+
+    @Test
+    fun deletingRoutineCascadesToTargetsLogsAndPauses() =
+        withDao { dao ->
+            val sql = openHelper.writableDatabase
+            sql.query("PRAGMA foreign_keys").use {
+                check(it.moveToFirst())
+                assertEquals(1, it.getInt(0))
+            }
+            dao.save(RoutineEntity(id, "Walk", 0, 0, "off", null, "a", null, now, now, null))
+            dao.save(TargetEntity(id, id, "month", 1, date.toString(), now, null))
+            dao.save(LogEntity(id, id, date.toString(), now, "app", now, null))
+            dao.save(PauseEntity(id, id, date.toString(), null, now, null))
+
+            sql.execSQL("DELETE FROM routine WHERE id = ?", arrayOf(id))
+
+            for (table in listOf("routine_target", "log", "pause")) {
+                sql.query("SELECT COUNT(*) FROM $table").use {
+                    check(it.moveToFirst())
+                    assertEquals(table, 0, it.getInt(0))
+                }
             }
         }
 
