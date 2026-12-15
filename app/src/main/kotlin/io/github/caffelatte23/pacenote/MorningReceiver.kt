@@ -7,43 +7,20 @@ import android.content.Context
 import android.content.Intent
 import android.database.sqlite.SQLiteException
 import android.util.Log
+import androidx.core.content.edit
 import io.github.caffelatte23.pacenote.core.Period
-import io.github.caffelatte23.pacenote.core.morningReminders
-import io.github.caffelatte23.pacenote.core.nextMorning
-import io.github.caffelatte23.pacenote.core.paceOn
-import io.github.caffelatte23.pacenote.data.AppSettings
-import io.github.caffelatte23.pacenote.data.PacenoteRepository
+import io.github.caffelatte23.pacenote.core.ReminderSchedule
+import io.github.caffelatte23.pacenote.core.deliverySlots
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import java.time.LocalDate
-import java.time.ZonedDateTime
+import kotlinx.coroutines.sync.withLock
+import java.time.LocalDateTime
+import java.time.ZoneId
 
 private const val MORNING = "io.github.caffelatte23.pacenote.MORNING"
-
-internal fun Context.scheduleMorning(
-    settings: AppSettings,
-    keepPending: Boolean = false,
-) {
-    val alarms = requireNotNull(getSystemService(AlarmManager::class.java))
-    val intent = Intent(this, MorningReceiver::class.java).setAction(MORNING)
-    val flags = PendingIntent.FLAG_IMMUTABLE
-    val pending = PendingIntent.getBroadcast(this, 0, intent, flags or PendingIntent.FLAG_NO_CREATE)
-    if (!settings.notifications) {
-        pending?.let {
-            alarms.cancel(it)
-            it.cancel()
-        }
-        return
-    }
-    // 指定時刻を過ぎても、配信待ちのアラームが残っていることがある。
-    if (keepPending && pending != null) return
-    val alarm = pending ?: PendingIntent.getBroadcast(this, 0, intent, flags)
-    val now = ZonedDateTime.now()
-    val next = nextMorning(now.toLocalDateTime(), settings.morning).atZone(now.zone)
-    alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.toInstant().toEpochMilli(), alarm)
-}
+private const val SCHEDULED = "scheduled"
 
 class MorningReceiver : BroadcastReceiver() {
     override fun onReceive(
@@ -65,22 +42,54 @@ class MorningReceiver : BroadcastReceiver() {
     }
 }
 
-internal suspend fun PacenoteApplication.receiveMorning(intent: Intent) {
+internal suspend fun PacenoteApplication.receiveMorning(
+    intent: Intent,
+    now: LocalDateTime = LocalDateTime.now(),
+) = scheduleReminders(action = intent.action, now = now)
+
+internal suspend fun PacenoteApplication.scheduleReminders(
+    keepPending: Boolean = false,
+    action: String? = null,
+    now: LocalDateTime = LocalDateTime.now(),
+) = reminderLock.withLock {
+    val alarms = requireNotNull(getSystemService(AlarmManager::class.java))
+    val intent = Intent(this, MorningReceiver::class.java).setAction(MORNING)
+    val flags = PendingIntent.FLAG_IMMUTABLE
+    val pending = PendingIntent.getBroadcast(this, 0, intent, flags or PendingIntent.FLAG_NO_CREATE)
+    if (keepPending && pending != null) return@withLock
+
+    val prefs = getSharedPreferences("reminders", Context.MODE_PRIVATE)
+    val scheduled = prefs.getString(SCHEDULED, null)?.let(LocalDateTime::parse)
     val repository = container.repository
     val settings = repository.settings.values.first()
-    scheduleMorning(settings)
-    if (intent.action == MORNING && settings.notifications) repository.checkMorning(settings)
-}
-
-private suspend fun PacenoteRepository.checkMorning(settings: AppSettings) {
-    val today = LocalDate.now()
-    val week = settings.weekStart
-    val start = minOf(today.withDayOfMonth(1), Period.WEEK.rangeContaining(today, week).start)
-    val data = observe(start..today).first()
-    val paces =
-        data.routines.mapNotNull {
-            it.paceOn(today, week, data.targets, data.logs, data.pauses, settings.tolerance)
+    val today = now.toLocalDate()
+    val slots = if (action == MORNING) deliverySlots(scheduled, now) else emptyList()
+    val start =
+        slots.firstOrNull()?.toLocalDate()?.let { date ->
+            minOf(date.withDayOfMonth(1), Period.WEEK.rangeContaining(date, settings.weekStart).start)
+        } ?: today
+    val data = repository.observe(start..today).first()
+    val history = NotificationHistory(prefs, data.routines)
+    if (!settings.notifications) {
+        pending?.let {
+            alarms.cancel(it)
+            it.cancel()
         }
-    // shortcut: 対象件数のみ記録し、通知履歴の参照と配信は #20 で追加する
-    Log.i("Pacenote", "Morning reminders: ${paces.morningReminders(today, emptyMap()).size}")
+        prefs.edit { remove(SCHEDULED) }
+        return@withLock
+    }
+    val schedule = ReminderSchedule(settings.morning, data.routines, data.targets, data.pauses)
+    val next = schedule.next(now, pending = scheduled.takeUnless { action == MORNING })
+    if (action == null && pending != null && next == scheduled) return@withLock
+    val alarm = pending ?: PendingIntent.getBroadcast(this, 0, intent, flags)
+    alarms.setAndAllowWhileIdle(
+        AlarmManager.RTC_WAKEUP,
+        next.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(),
+        alarm,
+    )
+    prefs.edit { putString(SCHEDULED, next.toString()) }
+    for (slot in slots) {
+        val due = schedule.due(slot, now, data.logs, settings.weekStart)
+        history.deliver(this, slot.toLocalDate(), due, data, settings)
+    }
 }

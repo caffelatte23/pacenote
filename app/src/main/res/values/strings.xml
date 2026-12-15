@@ -289,4 +289,8 @@
     <string name="backup_restored">ファイルから読み込みました</string>
     <string name="backup_export_error">書き出せませんでした。保存先を確認してください。</string>
     <string name="backup_import_error">読み込めませんでした。バックアップファイルを確認してください。</string>
+    <string name="notifications_blocked">端末の設定で通知がオフです</string>
+    <string name="notification_late">%1$sが、すこしゆっくりめです</string>
+    <string name="notification_join">と</string>
+    <string name="notification_time">%1$sの時間です</string>
 </resources>

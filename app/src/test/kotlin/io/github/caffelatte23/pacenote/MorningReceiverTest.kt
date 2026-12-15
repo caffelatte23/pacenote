@@ -1,9 +1,16 @@
 package io.github.caffelatte23.pacenote
 
+import android.Manifest
 import android.app.AlarmManager
+import android.app.Notification
 import android.app.NotificationManager
 import android.content.Intent
 import android.os.Looper
+import io.github.caffelatte23.pacenote.core.Period
+import io.github.caffelatte23.pacenote.core.Reminder
+import io.github.caffelatte23.pacenote.core.WeekStart
+import io.github.caffelatte23.pacenote.core.nextMorning
+import io.github.caffelatte23.pacenote.data.RoutineInput
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -16,8 +23,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowLog
 import java.time.Instant
+import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
 
@@ -27,7 +34,15 @@ class MorningReceiverTest {
     private val app = RuntimeEnvironment.getApplication() as PacenoteApplication
     private val alarms = shadowOf(requireNotNull(app.getSystemService(AlarmManager::class.java)))
 
-    private fun assertMorning(time: String) {
+    private suspend fun assertScheduled(time: String) {
+        withTimeout(5000L) {
+            while (alarms.scheduledAlarms.singleOrNull()?.let {
+                    Instant.ofEpochMilli(it.triggerAtMs).atZone(ZoneId.systemDefault()).toLocalTime()
+                } != LocalTime.parse(time)
+            ) {
+                delay(10L)
+            }
+        }
         val alarm = alarms.scheduledAlarms.single()
         assertEquals(AlarmManager.RTC_WAKEUP, alarm.getType())
         assertTrue(alarm.windowLengthMs != 0L)
@@ -38,26 +53,120 @@ class MorningReceiverTest {
     @Test
     fun restoresCurrentSettingsAndRearmsAfterDelivery() =
         runBlocking {
-            val manager = requireNotNull(app.getSystemService(NotificationManager::class.java))
             assertNotNull(manager.getNotificationChannel("reminders"))
             val settings = app.container.repository.settings
             app.receiveMorning(Intent(Intent.ACTION_BOOT_COMPLETED))
-            assertMorning("08:00")
+            assertScheduled("08:00")
             settings.save("morning_time", "06:35")
+            assertScheduled("06:35")
             app.receiveMorning(Intent(Intent.ACTION_MY_PACKAGE_REPLACED))
-            assertMorning("06:35")
-            assertTrue(ShadowLog.getLogsForTag("Pacenote").none { it.msg.startsWith("Morning reminders") })
+            assertScheduled("06:35")
+            assertTrue(manager.activeNotifications.isEmpty())
             alarms.fireAlarm(alarms.scheduledAlarms.single())
             withTimeout(5000L) {
-                while (ShadowLog.getLogsForTag("Pacenote").none { it.msg == "Morning reminders: 0" }) {
+                while (alarms.scheduledAlarms.isEmpty()) {
                     shadowOf(Looper.getMainLooper()).idle()
                     delay(10L)
                 }
             }
-            assertMorning("06:35")
-            assertTrue(ShadowLog.getLogsForTag("Pacenote").any { it.msg == "Morning reminders: 0" })
+            assertScheduled("06:35")
+            assertTrue(manager.activeNotifications.isEmpty())
             settings.save("notifications_enabled", "false")
             app.receiveMorning(Intent(Intent.ACTION_BOOT_COMPLETED))
             assertTrue(alarms.scheduledAlarms.isEmpty())
+        }
+
+    private val repository = app.container.repository
+    private val manager = requireNotNull(app.getSystemService(NotificationManager::class.java))
+    private val morning = LocalTime.parse("08:00")
+    private val check = nextMorning(LocalDateTime.now(), morning)
+    private val alarm = Intent("io.github.caffelatte23.pacenote.MORNING")
+
+    private suspend fun add(
+        name: String,
+        reminder: Reminder,
+        order: String = name,
+    ) = repository.saveRoutine(
+        RoutineInput(name, 0, emptySet(), reminder, order, Period.WEEK, 7),
+        WeekStart.MONDAY,
+    )
+
+    private suspend fun deliverAt(time: LocalDateTime) {
+        app.receiveMorning(Intent(Intent.ACTION_BOOT_COMPLETED), time.minusHours(1))
+        app.receiveMorning(alarm, time)
+    }
+
+    private fun messages() =
+        manager.activeNotifications.associate {
+            val notification = it.notification
+            notification.extras.getString(Notification.EXTRA_TEXT) to
+                shadowOf(notification.contentIntent).savedIntent.dataString
+        }
+
+    @Test
+    fun bundlesLateAndKeepsTimedDestinationsDistinct() =
+        runBlocking {
+            shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+            add("ジム", Reminder.Late(morning), "a")
+            add("自炊", Reminder.Late(morning), "b")
+            val diary = add("日記", Reminder.Time(morning.plusMinutes(10)))
+            val book = add("読書", Reminder.Time(morning))
+            val receipt = check.plusMinutes(20)
+            deliverAt(receipt)
+            assertEquals(
+                mapOf(
+                    "ジムと自炊が、すこしゆっくりめです" to "pacenote://app/now",
+                    "日記の時間です" to "pacenote://app/detail/${diary.value}",
+                    "読書の時間です" to "pacenote://app/detail/${book.value}",
+                ),
+                messages(),
+            )
+            manager.cancelAll()
+            deliverAt(receipt)
+            assertTrue(messages().isEmpty())
+        }
+
+    @Test
+    fun restoreReplacesScheduleAndForgetsRemovedRoutines() =
+        runBlocking {
+            shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+            val next =
+                LocalTime
+                    .now()
+                    .withSecond(0)
+                    .withNano(0)
+                    .plusMinutes(5)
+            repository.settings.save("morning_time", next.plusHours(1).toString())
+            val saved = add("walk", Reminder.Time(next))
+            val backup = repository.backup.exportJson()
+            repository.setArchived(saved, true)
+            repository.settings.save("morning_time", morning.toString())
+            add("diary", Reminder.Time(morning))
+            val diary = repository.backup.exportJson()
+            deliverAt(check)
+            assertTrue("diaryの時間です" in messages())
+            manager.cancelAll()
+            repository.backup.restore(backup)
+            assertScheduled(next.toString())
+            repository.backup.restore(diary)
+            assertScheduled("08:00")
+            deliverAt(check)
+            assertTrue("diaryの時間です" in messages())
+        }
+
+    @Test
+    fun blockedDeliveryDoesNotConsumeMorning() =
+        runBlocking {
+            val gym = add("ジム", Reminder.Late(morning), "a")
+            shadowOf(manager).setNotificationsEnabled(false)
+            deliverAt(check)
+            assertTrue(messages().isEmpty())
+            shadowOf(manager).setNotificationsEnabled(true)
+            shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+            deliverAt(check)
+            assertEquals(mapOf("ジムが、すこしゆっくりめです" to "pacenote://app/detail/${gym.value}"), messages())
+            manager.cancelAll()
+            deliverAt(check.plusDays(1))
+            assertTrue(messages().isEmpty())
         }
 }

@@ -1,6 +1,10 @@
 package io.github.caffelatte23.pacenote
 
+import android.app.NotificationManager
+import android.content.Intent
 import android.net.Uri
+import android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS
+import android.provider.Settings.EXTRA_APP_PACKAGE
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
@@ -39,6 +43,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.caffelatte23.pacenote.core.LateTolerance
 import io.github.caffelatte23.pacenote.core.WeekStart
 import io.github.caffelatte23.pacenote.theme.LocalPacenoteColors
@@ -251,6 +256,12 @@ internal fun PreferenceSwitch(
 
 @Composable
 private fun Notifications(save: SaveSetting) {
+    val context = LocalContext.current
+    var blocked by remember { mutableStateOf(false) }
+    LifecycleResumeEffect(context) {
+        blocked = !requireNotNull(context.getSystemService(NotificationManager::class.java)).areNotificationsEnabled()
+        onPauseOrDispose {}
+    }
     val requestPermission = rememberNotificationRequest()
     val settings = LocalSettings.current
     val colors = LocalPacenoteColors.current
@@ -259,6 +270,19 @@ private fun Notifications(save: SaveSetting) {
         PreferenceSwitch(R.string.settings_notify, R.string.settings_notify_note, settings.notifications) {
             save("notifications_enabled", it.toString())
             if (it) requestPermission()
+        }
+        if (settings.notifications && blocked) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        val intent = Intent(ACTION_APP_NOTIFICATION_SETTINGS)
+                        context.startActivity(intent.putExtra(EXTRA_APP_PACKAGE, context.packageName))
+                    }.heightIn(min = 48.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                Label(stringResource(R.string.notifications_blocked))
+            }
         }
         Divider()
         Row(

@@ -15,20 +15,21 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.caffelatte23.pacenote.theme.LocalPacenoteColors
 import io.github.caffelatte23.pacenote.theme.LocalSettings
 import io.github.caffelatte23.pacenote.theme.PacenoteTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         window.isNavigationBarContrastEnforced = false
-        val repository = (application as PacenoteApplication).container.repository
-        var firstLoad = true
+        val app = application as PacenoteApplication
+        val repository = app.container.repository
         setContent {
             val loaded by repository.settings.values.collectAsStateWithLifecycle(null)
             val settings = loaded ?: return@setContent
-            LaunchedEffect(settings.notifications, settings.morning) {
-                scheduleMorning(settings, keepPending = firstLoad)
-                firstLoad = false
+            LaunchedEffect(Unit) {
+                withContext(Dispatchers.IO) { app.scheduleReminders(keepPending = true) }
             }
             PacenoteTheme(settings.theme.palette, settings.autoNight) {
                 val colors = LocalPacenoteColors.current
