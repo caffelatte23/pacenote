@@ -1,7 +1,9 @@
 package io.github.caffelatte23.pacenote
 
+import android.Manifest
 import android.app.Activity
 import android.app.AlarmManager
+import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Intent
@@ -141,6 +143,18 @@ class SettingsScreenTest {
             compose.onNodeWithText(if (index == 0) "やめる" else "置き換える").performClick()
         }
         awaitText("読み込めませんでした。バックアップファイルを確認してください。")
+    }
+
+    @Test
+    fun warnsWhenOnlyReminderChannelIsBlocked() {
+        val app = compose.activity.application
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        val manager = requireNotNull(app.getSystemService(NotificationManager::class.java))
+        manager.createNotificationChannel(NotificationChannel("reminders", "お知らせ", NotificationManager.IMPORTANCE_NONE))
+        assertEquals(true, manager.areNotificationsEnabled())
+        assertEquals(NotificationManager.IMPORTANCE_NONE, manager.getNotificationChannel("reminders").importance)
+        open("設定")
+        awaitText("端末の設定で通知がオフです")
     }
 
     @Test

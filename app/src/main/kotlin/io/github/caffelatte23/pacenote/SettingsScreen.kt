@@ -259,7 +259,7 @@ private fun Notifications(save: SaveSetting) {
     val context = LocalContext.current
     var blocked by remember { mutableStateOf(false) }
     LifecycleResumeEffect(context) {
-        blocked = !requireNotNull(context.getSystemService(NotificationManager::class.java)).areNotificationsEnabled()
+        blocked = !requireNotNull(context.getSystemService(NotificationManager::class.java)).remindersEnabled()
         onPauseOrDispose {}
     }
     val requestPermission = rememberNotificationRequest()

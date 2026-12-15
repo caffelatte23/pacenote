@@ -81,6 +81,9 @@ internal class NotificationHistory(
     }
 }
 
+internal fun NotificationManager.remindersEnabled() =
+    areNotificationsEnabled() && getNotificationChannel("reminders").importance != NotificationManager.IMPORTANCE_NONE
+
 private fun Context.post(
     routines: List<Routine>,
     tag: String,
@@ -88,8 +91,7 @@ private fun Context.post(
 ): Boolean {
     val manager = requireNotNull(getSystemService(NotificationManager::class.java))
     if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED ||
-        !manager.areNotificationsEnabled() ||
-        manager.getNotificationChannel("reminders").importance == NotificationManager.IMPORTANCE_NONE
+        !manager.remindersEnabled()
     ) {
         return false
     }
