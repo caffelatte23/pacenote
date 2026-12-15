@@ -242,12 +242,14 @@ internal fun PreferenceSwitch(
 
 @Composable
 private fun Notifications(save: SaveSetting) {
+    val requestPermission = rememberNotificationRequest()
     val settings = LocalSettings.current
     val colors = LocalPacenoteColors.current
     var expanded by remember(settings.notifications) { mutableStateOf(false) }
     Section(R.string.settings_notifications) {
         PreferenceSwitch(R.string.settings_notify, R.string.settings_notify_note, settings.notifications) {
             save("notifications_enabled", it.toString())
+            if (it) requestPermission()
         }
         Divider()
         Row(

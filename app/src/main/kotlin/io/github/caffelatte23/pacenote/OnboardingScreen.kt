@@ -1,10 +1,7 @@
 package io.github.caffelatte23.pacenote
 
-import android.Manifest
 import android.database.sqlite.SQLiteException
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -120,7 +117,7 @@ private fun StepActions(
     onNext: (Step) -> Unit,
     onFinish: () -> Unit,
 ) {
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { onFinish() }
+    val requestPermission = rememberNotificationRequest(onFinish)
     Column {
         when (step) {
             Step.WELCOME -> {
@@ -139,7 +136,7 @@ private fun StepActions(
 
             Step.NOTICE -> {
                 Action(stringResource(R.string.intro_allow), enabled = !saving) {
-                    permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    requestPermission()
                 }
                 Action(stringResource(R.string.intro_later), primary = false, enabled = !saving, onClick = onFinish)
             }
