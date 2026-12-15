@@ -1,10 +1,14 @@
 package io.github.caffelatte23.pacenote
 
+import android.Manifest
 import android.app.Activity
 import android.app.AlarmManager
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Intent
 import android.net.Uri
+import android.provider.Settings
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsEnabled
@@ -19,6 +23,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import io.github.caffelatte23.pacenote.core.Period
 import io.github.caffelatte23.pacenote.core.WeekStart
@@ -138,6 +143,34 @@ class SettingsScreenTest {
             compose.onNodeWithText(if (index == 0) "やめる" else "置き換える").performClick()
         }
         awaitText("読み込めませんでした。バックアップファイルを確認してください。")
+    }
+
+    @Test
+    fun warnsWhenOnlyReminderChannelIsBlocked() {
+        val app = compose.activity.application
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        val manager = requireNotNull(app.getSystemService(NotificationManager::class.java))
+        manager.createNotificationChannel(NotificationChannel("reminders", "お知らせ", NotificationManager.IMPORTANCE_NONE))
+        assertEquals(true, manager.areNotificationsEnabled())
+        assertEquals(NotificationManager.IMPORTANCE_NONE, manager.getNotificationChannel("reminders").importance)
+        open("設定")
+        awaitText("端末の設定で通知がオフです")
+    }
+
+    @Test
+    fun opensDeviceNotificationsAndRefreshesOnResume() {
+        val manager = requireNotNull(compose.activity.getSystemService(NotificationManager::class.java))
+        shadowOf(manager).setNotificationsEnabled(false)
+        open("設定")
+        val warning = compose.onNodeWithText("端末の設定で通知がオフです")
+        warning.performScrollTo().performClick()
+        val intent = shadowOf(compose.activity).nextStartedActivity
+        assertEquals(Settings.ACTION_APP_NOTIFICATION_SETTINGS, intent.action)
+        assertEquals(compose.activity.packageName, intent.getStringExtra(Settings.EXTRA_APP_PACKAGE))
+        compose.activityRule.scenario.moveToState(Lifecycle.State.STARTED)
+        shadowOf(manager).setNotificationsEnabled(true)
+        compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        warning.assertDoesNotExist()
     }
 
     @Test
