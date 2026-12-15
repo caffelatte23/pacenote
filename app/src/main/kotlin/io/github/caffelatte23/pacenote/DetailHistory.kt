@@ -113,7 +113,7 @@ private fun Trend(state: DetailState) {
                 val description = item.description()
                 val color =
                     when {
-                        current -> colors.extras?.histCurrent ?: colors.accentSoft
+                        current -> colors.history
                         item.achieved -> pair.strong
                         else -> pair.soft
                     }

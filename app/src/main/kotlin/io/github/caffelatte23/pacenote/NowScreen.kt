@@ -1,5 +1,9 @@
 package io.github.caffelatte23.pacenote
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -64,6 +68,8 @@ import io.github.caffelatte23.pacenote.theme.LocalSettings
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
@@ -109,7 +115,7 @@ internal fun NowScreen(
     }.collectAsStateWithLifecycle(null)
     val scope = rememberCoroutineScope()
     var pending by remember { mutableStateOf<Log?>(null) }
-    var busy by remember { mutableStateOf(false) }
+    val writes = remember { Mutex() }
     var notice by remember { mutableStateOf<Notice?>(null) }
     val timeout =
         LocalAccessibilityManager.current?.calculateRecommendedTimeoutMillis(
@@ -127,27 +133,28 @@ internal fun NowScreen(
         cancel: UuidV7?,
         message: String?,
     ) {
-        if (busy || today != LocalDate.now()) return
-        busy = true
+        if (message == null && writes.isLocked) return
         notice = null
         scope.launch {
-            try {
-                if (cancel != null) {
-                    repository.cancelLog(cancel)
-                    snapshotFlow { data }.first { it?.logs?.none { log -> log.id == cancel } == true }
-                } else {
-                    val time = OffsetDateTime.now()
-                    pending = Log(id, id, today, time, LogSource.APP, time.toInstant())
-                    val key = repository.addLog(id, today)
-                    pending = pending?.copy(id = key)
-                    snapshotFlow { data }.first { it?.logs?.any { log -> log.id == key } == true }
-                    if (message != null) notice = Notice(message, key)
+            writes.withLock {
+                if (today != LocalDate.now()) return@withLock
+                try {
+                    if (cancel != null) {
+                        repository.cancelLog(cancel)
+                        snapshotFlow { data }.first { it?.logs?.none { log -> log.id == cancel } == true }
+                    } else {
+                        val time = OffsetDateTime.now()
+                        pending = Log(id, id, today, time, LogSource.APP, time.toInstant())
+                        val key = repository.addLog(id, today)
+                        pending = pending?.copy(id = key)
+                        snapshotFlow { data }.first { it?.logs?.any { log -> log.id == key } == true }
+                        if (message != null) notice = Notice(message, key)
+                    }
+                } catch (_: android.database.sqlite.SQLiteException) {
+                    notice = Notice(errorMessage)
+                } finally {
+                    pending = null
                 }
-            } catch (_: android.database.sqlite.SQLiteException) {
-                notice = Notice(errorMessage)
-            } finally {
-                pending = null
-                busy = false
             }
         }
     }
@@ -156,7 +163,7 @@ internal fun NowScreen(
     Column(
         modifier.fillMaxSize().drawBehind {
             drawCircle(
-                palette.extras?.deco1 ?: palette.doneBg,
+                palette.firstDecoration,
                 110.dp.toPx(),
                 Offset(size.width - 50.dp.toPx(), 40.dp.toPx()),
             )
@@ -171,8 +178,10 @@ internal fun NowScreen(
             val logs = current.withPending(pending)
             NowList(current.copy(logs = logs), today, onDetail, onAdd, ::update, Modifier.weight(1f))
         }
-        notice?.let { bar ->
-            UndoBar(bar) { update(it, it, null) }
+        AnimatedContent(notice, transitionSpec = {
+            (fadeIn(Motion.change()) togetherWith fadeOut(Motion.change())).using(null)
+        }) { bar ->
+            if (bar != null) UndoBar(bar, bar == notice) { update(it, it, null) }
         }
     }
 }
@@ -209,26 +218,26 @@ private fun NowList(
     val done = paces.filter { it.status == PaceStatus.DONE && it.routine in active }
     val colors = LocalPacenoteColors.current
     LazyColumn(modifier.fillMaxSize().padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item {
+        item(key = "greeting") {
             val format = DateTimeFormatter.ofPattern(stringResource(R.string.now_date), Locale.JAPAN)
-            Label(today.format(format), Modifier.padding(top = 20.dp), size = 13, color = colors.muted)
-            Label(stringResource(R.string.now_hello), size = 28)
+            val move = Modifier.moveWithList(this)
+            Label(today.format(format), move.padding(top = 20.dp), size = 13, color = colors.muted)
+            Label(stringResource(R.string.now_hello), move, size = 28)
         }
         if (routines.isEmpty()) {
-            item { EmptyNow(onAdd) }
+            item(key = "empty") { EmptyNow(onAdd, Modifier.moveWithList(this)) }
             return@LazyColumn
         }
         if (done.isNotEmpty() && ordered.isEmpty() && daily.all { it.id in completed }) {
-            item {
-                Column(Modifier.fillMaxWidth().background(colors.doneBg, RoundedCornerShape(22.dp)).padding(16.dp)) {
-                    Label(stringResource(R.string.now_all), color = colors.doneFg)
-                    Label(stringResource(R.string.now_bonus), size = 12, color = colors.doneFg)
-                }
-            }
+            allDoneItem()
         }
-        item {
+        item(key = "rings") {
             FlowRow(
-                Modifier.fillMaxWidth().background(colors.surface, RoundedCornerShape(26.dp)).padding(16.dp),
+                Modifier
+                    .moveWithList(this)
+                    .fillMaxWidth()
+                    .background(colors.surface, RoundedCornerShape(26.dp))
+                    .padding(16.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 maxItemsInEachRow = if (LocalDensity.current.largeText) 1 else 2,
             ) {
@@ -239,7 +248,7 @@ private fun NowList(
         dailyItems(daily, completed, update)
         paceItems(ordered, today, onDetail, update)
         doneItems(done, onDetail)
-        item { Spacer(Modifier.height(12.dp)) }
+        item(key = "footer") { Spacer(Modifier.moveWithList(this).height(12.dp)) }
     }
 }
 
@@ -265,10 +274,16 @@ private fun Daily(
             Modifier
                 .sizeIn(30.dp, 30.dp)
                 .clearAndSetSemantics {}
-                .background(if (done) colors.doneBg else colors.track, CircleShape),
+                .background(selectionColor(done, colors.doneBg, colors.track), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            if (done) Label(stringResource(R.string.now_check), color = colors.doneFg)
+            androidx.compose.animation.AnimatedVisibility(
+                done,
+                enter = fadeIn(Motion.change()),
+                exit = fadeOut(Motion.change()),
+            ) {
+                Label(stringResource(R.string.now_check), color = colors.doneFg)
+            }
         }
         Column {
             Label(routine.name)
@@ -278,10 +293,13 @@ private fun Daily(
 }
 
 @androidx.compose.runtime.Composable
-private fun EmptyNow(onAdd: () -> Unit) {
+private fun EmptyNow(
+    onAdd: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = LocalPacenoteColors.current
     Column(
-        Modifier
+        modifier
             .fillMaxWidth()
             .background(colors.surface, RoundedCornerShape(24.dp))
             .padding(20.dp),
@@ -297,7 +315,7 @@ private fun EmptyNow(onAdd: () -> Unit) {
                 .background(colors.accentStrong)
                 .clickable(role = Role.Button, onClick = onAdd)
                 .padding(16.dp),
-            color = colors.extras?.accentOn ?: colors.surface,
+            color = colors.accentForeground,
         )
         Heading(R.string.now_examples)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -327,9 +345,9 @@ private fun LazyListScope.dailyItems(
     update: (UuidV7, UuidV7?, String?) -> Unit,
 ) {
     if (daily.isNotEmpty()) {
-        item { Heading(R.string.now_daily) }
-        items(daily.chunked(2)) { pair ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        item(key = "heading:daily") { Heading(R.string.now_daily, Modifier.moveWithList(this)) }
+        items(daily.chunked(2), key = { "daily:${it.first().id.value}" }) { pair ->
+            Row(Modifier.moveWithList(this), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 for (routine in pair) {
                     val key = completed[routine.id]?.id
                     Daily(routine, key != null, { update(routine.id, key, null) }, Modifier.weight(1f))
@@ -345,10 +363,10 @@ private fun LazyListScope.doneItems(
     onDetail: (UuidV7) -> Unit,
 ) {
     if (done.isNotEmpty()) {
-        item { Heading(R.string.now_done) }
-        item {
+        item(key = "heading:done") { Heading(R.string.now_done, Modifier.moveWithList(this)) }
+        item(key = "done") {
             val colors = LocalPacenoteColors.current
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(Modifier.moveWithList(this), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (pace in done) {
                     val routine = pace.routine
                     Label(
@@ -375,8 +393,12 @@ private fun LazyListScope.paceItems(
 ) {
     for ((status, section) in ordered.groupBy { it.status }.toSortedMap()) {
         val late = status == PaceStatus.LATE
-        item {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.Bottom) {
+        item(key = "heading:$status") {
+            FlowRow(
+                Modifier.moveWithList(this),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.Bottom,
+            ) {
                 Heading(if (late) R.string.now_late else R.string.now_ok)
                 val lead = if (late) R.string.now_late_lead else R.string.now_ok_lead
                 Label(stringResource(lead), size = 12, color = LocalPacenoteColors.current.muted)
@@ -388,7 +410,9 @@ private fun LazyListScope.paceItems(
         }) { pace ->
             val routine = pace.routine
             val message = stringResource(R.string.now_logged, routine.name, pace.actual + 1, pace.adjustedTarget)
-            PaceCard(pace, today, { onDetail(routine.id) }, { update(routine.id, null, message) })
+            PaceCard(pace, today, {
+                onDetail(routine.id)
+            }, { update(routine.id, null, message) }, Modifier.moveWithList(this))
         }
     }
 }
@@ -396,6 +420,7 @@ private fun LazyListScope.paceItems(
 @androidx.compose.runtime.Composable
 private fun UndoBar(
     bar: Notice,
+    current: Boolean,
     onUndo: (UuidV7) -> Unit,
 ) {
     val colors = LocalPacenoteColors.current
@@ -406,7 +431,14 @@ private fun UndoBar(
             .background(colors.ink, RoundedCornerShape(20.dp))
             .padding(horizontal = 16.dp)
             .heightIn(min = 48.dp)
-            .semantics { liveRegion = LiveRegionMode.Polite },
+            .then(
+                if (current) {
+                    Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                } else {
+                    Modifier
+                        .clearAndSetSemantics {}
+                },
+            ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Label(bar.message, Modifier.weight(1f), color = colors.bg)
@@ -414,11 +446,30 @@ private fun UndoBar(
             Label(
                 stringResource(R.string.now_undo),
                 Modifier
-                    .clickable(role = Role.Button) { onUndo(key) }
+                    .clickable(enabled = current, role = Role.Button) { onUndo(key) }
                     .heightIn(min = 48.dp)
                     .padding(14.dp),
                 color = colors.bg,
             )
+        }
+    }
+}
+
+private fun LazyListScope.allDoneItem() {
+    item(key = "all") {
+        val colors = LocalPacenoteColors.current
+        Column(
+            Modifier
+                .animateItem(
+                    Motion.change(),
+                    Motion.move(),
+                    Motion.change(),
+                ).fillMaxWidth()
+                .background(colors.doneBg, RoundedCornerShape(22.dp))
+                .padding(16.dp),
+        ) {
+            Label(stringResource(R.string.now_all), color = colors.doneFg)
+            Label(stringResource(R.string.now_bonus), size = 12, color = colors.doneFg)
         }
     }
 }

@@ -60,7 +60,7 @@ internal fun BottomTabs(
     ) {
         tabs.forEach { tab ->
             val active = tab == selected
-            val tint = if (active) colors.ink else colors.muted
+            val tint = selectionColor(active, colors.ink, colors.muted)
             Column(
                 Modifier
                     .weight(1f)
@@ -72,7 +72,7 @@ internal fun BottomTabs(
                 Box(
                     Modifier
                         .size(56.dp, 32.dp)
-                        .then(if (active) Modifier.background(colors.accentSoft, CircleShape) else Modifier),
+                        .background(selectionColor(active, colors.accentSoft, colors.surface), CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Image(painterResource(tab.icon), contentDescription = null, colorFilter = ColorFilter.tint(tint))

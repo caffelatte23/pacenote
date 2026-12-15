@@ -1,5 +1,7 @@
 package io.github.caffelatte23.pacenote
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -19,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,7 +32,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -66,52 +71,48 @@ internal fun RoutineGroup(
         GroupHeading(items, week)
         Column(Modifier.background(colors.surface, RoundedCornerShape(24.dp)).padding(vertical = 4.dp)) {
             items.forEachIndexed { index, item ->
-                val move = { to: Int ->
-                    if (index != to) onMove(item.routine.id, items[to].routine.id, to > index)
-                }
-                val id =
-                    item.routine.id.value
-                        .toString()
-                var offset by remember(items, index) { mutableFloatStateOf(0f) }
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .onSizeChanged { heights[index] = it.height }
-                        .zIndex(if (offset == 0f) 0f else 1f)
-                        .graphicsLayer { translationY = offset }
-                        .background(if (offset == 0f) colors.surface else colors.accentSoft, RoundedCornerShape(20.dp))
-                        .moveActions(index, items.lastIndex, move)
-                        .clickable(role = Role.Button) {
-                            onNavigate(Edit(id))
-                        }.heightIn(min = 68.dp)
-                        .padding(start = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    ItemName(
-                        item.routine,
-                        item.progress(),
-                        Modifier.weight(1f),
-                        noteColor = if (offset == 0f) colors.muted else colors.secondaryOnAccent,
-                    )
-                    ManageLabel(
-                        item.frequency(),
-                        12.sp,
+                key(item.routine.id) {
+                    val move = { to: Int ->
+                        if (index != to) onMove(item.routine.id, items[to].routine.id, to > index)
+                    }
+                    val id =
+                        item.routine.id.value
+                            .toString()
+                    var offset by remember(items, index) { mutableFloatStateOf(0f) }
+                    val background = if (offset == 0f) colors.surface else colors.accentSoft
+                    Row(
                         Modifier
-                            .background(colors.bg, CircleShape)
-                            .padding(horizontal = 10.dp, vertical = 3.dp),
-                        bold = true,
-                    )
-                    item.DragHandle(index, heights, scroll, { offset = it }, move)
+                            .fillMaxWidth()
+                            .onSizeChanged { heights[index] = it.height }
+                            .rowPosition(offset)
+                            .background(background, RoundedCornerShape(20.dp))
+                            .moveActions(index, items.lastIndex, move)
+                            .clickable(role = Role.Button) {
+                                onNavigate(Edit(id))
+                            }.heightIn(min = 68.dp)
+                            .padding(start = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        ItemName(
+                            item.routine,
+                            item.progress(),
+                            Modifier.weight(1f),
+                            noteColor = if (offset == 0f) colors.muted else colors.secondaryOnAccent,
+                        )
+                        ManageLabel(
+                            item.frequency(),
+                            12.sp,
+                            Modifier
+                                .background(colors.bg, CircleShape)
+                                .padding(horizontal = 10.dp, vertical = 3.dp),
+                            bold = true,
+                        )
+                        item.DragHandle(index, heights, scroll, { offset = it }, move)
+                    }
                 }
                 if (index < items.lastIndex) {
-                    Box(
-                        Modifier
-                            .padding(horizontal = 16.dp)
-                            .fillMaxWidth()
-                            .heightIn(min = 1.dp)
-                            .background(colors.track),
-                    )
+                    Divider()
                 }
             }
         }
@@ -325,4 +326,26 @@ internal fun ItemName(
             ManageLabel(note, 12.sp, color = if (paused) colors.secondaryOnTrack else noteColor)
         }
     }
+}
+
+@Composable
+private fun Divider() {
+    Box(
+        Modifier
+            .padding(horizontal = 16.dp)
+            .fillMaxWidth()
+            .heightIn(min = 1.dp)
+            .background(LocalPacenoteColors.current.track),
+    )
+}
+
+@Composable
+private fun Modifier.rowPosition(offset: Float): Modifier {
+    var top by remember { mutableStateOf<Float?>(null) }
+    val position = top?.let { animateFloatAsState(it + offset, if (offset == 0f) Motion.move() else snap()) }
+    return zIndex(if (offset == 0f) 0f else 1f)
+        .onPlaced { top = it.positionInParent().y }
+        .graphicsLayer {
+            translationY = if (offset != 0f) offset else (position?.value ?: 0f) - (top ?: 0f)
+        }
 }

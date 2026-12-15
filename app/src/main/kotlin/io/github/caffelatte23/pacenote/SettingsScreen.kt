@@ -212,7 +212,7 @@ private fun Choices(
                     .weight(
                         1f,
                     ).background(
-                        if (active) colors.surface else colors.track,
+                        selectionColor(active, colors.surface, colors.track),
                         RoundedCornerShape(22.dp),
                     ).selectable(active, role = Role.RadioButton) {
                         choose(index)
@@ -222,7 +222,7 @@ private fun Choices(
                 ManageLabel(
                     stringResource(label),
                     13.sp,
-                    color = if (active) colors.accentStrong else colors.secondaryOnTrack,
+                    color = selectionColor(active, colors.accentStrong, colors.secondaryOnTrack),
                     bold = active,
                 )
             }

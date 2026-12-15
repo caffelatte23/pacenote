@@ -81,7 +81,7 @@ internal fun Reminders(
                             Modifier
                                 .size(
                                     22.dp,
-                                ).border(2.dp, if (active) colors.accentStrong else colors.muted, CircleShape),
+                                ).border(2.dp, selectionColor(active, colors.accentStrong, colors.muted), CircleShape),
                             contentAlignment = Alignment.Center,
                         ) {
                             if (active) Box(Modifier.size(10.dp).background(colors.accentStrong, CircleShape))
@@ -116,7 +116,7 @@ private fun TimeValues(
                 Modifier
                     .fillMaxWidth()
                     .background(
-                        if (active) colors.accentSoft else colors.surface,
+                        selectionColor(active, colors.accentSoft, colors.surface),
                         CircleShape,
                     ).selectable(active, role = Role.RadioButton) {
                         select(number)

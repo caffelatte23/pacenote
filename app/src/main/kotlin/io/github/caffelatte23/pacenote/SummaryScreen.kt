@@ -119,14 +119,14 @@ private fun SummaryHeader(
         Row(Modifier.selectableGroup().background(colors.surface, CircleShape).padding(4.dp)) {
             listOf(Period.WEEK, Period.MONTH).forEach { item ->
                 val chosen = item == period
-                val tab = if (chosen) Modifier.background(colors.accentSoft, CircleShape) else Modifier
+                val tab = Modifier.background(selectionColor(chosen, colors.accentSoft, colors.surface), CircleShape)
                 Box(
                     tab.selectable(chosen, role = Role.Tab) { onSelect(item) }.sizeIn(52.dp, 48.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Label(
                         stringResource(if (item == Period.WEEK) R.string.manage_week else R.string.manage_month),
-                        color = if (chosen) colors.ink else colors.muted,
+                        color = selectionColor(chosen, colors.ink, colors.muted),
                     )
                 }
             }

@@ -90,7 +90,7 @@ internal fun PreferredDays(
                     Modifier
                         .widthIn(min = 48.dp)
                         .heightIn(min = 48.dp)
-                        .background(if (active) colors.accentStrong else colors.surface, CircleShape)
+                        .background(selectionColor(active, colors.accentStrong, colors.surface), CircleShape)
                         .toggleable(active, role = Role.Checkbox) { toggle(day) },
                     contentAlignment = Alignment.Center,
                 ) {
@@ -98,7 +98,7 @@ internal fun PreferredDays(
                     ManageLabel(
                         if (active) stringResource(R.string.now_check) + label else label,
                         14.sp,
-                        color = if (active) colors.surface else colors.ink,
+                        color = selectionColor(active, colors.surface, colors.ink),
                         bold = active,
                     )
                 }
@@ -211,7 +211,7 @@ private fun PeriodChoices(
             Box(
                 Modifier
                     .weight(1f)
-                    .background(if (active) colors.accentSoft else colors.surface, CircleShape)
+                    .background(selectionColor(active, colors.accentSoft, colors.surface), CircleShape)
                     .selectable(active, role = Role.RadioButton) { if (!active) select(option) }
                     .heightIn(min = 48.dp),
                 contentAlignment = Alignment.Center,

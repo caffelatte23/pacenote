@@ -165,7 +165,7 @@ private fun ManageHeader(
                     .padding(horizontal = 12.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                val onAccent = if (colors == PacenotePalettes.night) colors.bg else colors.surface
+                val onAccent = colors.addForeground
                 ManageLabel(stringResource(R.string.manage_add), 14.sp, color = onAccent, bold = true)
             }
         }
@@ -210,7 +210,7 @@ private fun Filters(
             Box(
                 Modifier
                     .background(
-                        if (active) colors.ink else colors.surface,
+                        selectionColor(active, colors.ink, colors.surface),
                         CircleShape,
                     ).selectable(active, role = Role.RadioButton) {
                         onSelect(period)
@@ -219,7 +219,12 @@ private fun Filters(
                     .padding(horizontal = 16.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                ManageLabel(stringResource(title), 13.sp, color = if (active) colors.bg else colors.ink, bold = active)
+                ManageLabel(
+                    stringResource(title),
+                    13.sp,
+                    color = selectionColor(active, colors.bg, colors.ink),
+                    bold = active,
+                )
             }
         }
     }

@@ -1,5 +1,6 @@
 package io.github.caffelatte23.pacenote
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
@@ -11,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import io.github.caffelatte23.pacenote.core.Period
 import io.github.caffelatte23.pacenote.core.Reminder
 import io.github.caffelatte23.pacenote.core.WeekStart
@@ -124,6 +126,31 @@ class NowScreenTest {
         awaitText("できた")
         compose.onNodeWithText("できた").performClick()
         awaitText("未完了")
+    }
+
+    @Test
+    fun rapidLogsAreSavedEvenBeforeRecomposition() {
+        add(Period.MONTH, 31)
+        val action = "読書を1回記録"
+        compose.waitUntil(
+            5000L,
+        ) { compose.onAllNodes(hasContentDescription(action)).fetchSemanticsNodes().isNotEmpty() }
+        compose
+            .onNodeWithContentDescription(action)
+            .performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick) { click ->
+                repeat(3) { check(click()) }
+            }
+        val today = java.time.LocalDate.now()
+        val repository = (compose.activity.application as PacenoteApplication).container.repository
+        compose.waitUntil(5000L) {
+            runBlocking {
+                repository
+                    .observe(today..today)
+                    .first()
+                    .logs.size == 3
+            }
+        }
     }
 
     @Test

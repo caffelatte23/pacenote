@@ -94,7 +94,7 @@ private fun ThemeCard(
     val colors = LocalPacenoteColors.current
     val palette = theme.palette
     val shape = RoundedCornerShape(22.dp)
-    val border = if (active) Modifier.border(3.dp, colors.accentStrong, shape) else Modifier
+    val border = Modifier.border(3.dp, selectionColor(active, colors.accentStrong, colors.surface), shape)
     Column(
         modifier
             .background(
@@ -178,7 +178,7 @@ private fun ThemePreview() {
             stringResource(R.string.theme_button),
             Modifier.background(colors.accentStrong, CircleShape).padding(horizontal = 16.dp, vertical = 10.dp),
             size = 13,
-            color = colors.extras?.accentOn ?: colors.bg,
+            color = colors.previewForeground,
         )
     }
 }

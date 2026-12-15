@@ -271,7 +271,7 @@ private fun TrendBar(
         }
     val text = stringResource(R.string.summary_bar, review.title(period), result)
     val description = if (current) stringResource(R.string.summary_current, text) else text
-    val tone = if (current) colors.extras?.histCurrent ?: colors.accentSoft else period.tone()
+    val tone = if (current) colors.history else period.tone()
     Box(
         modifier.clearAndSetSemantics {
             contentDescription = description
