@@ -39,6 +39,7 @@ internal interface ArchiveDao {
 @Dao
 internal interface PacenoteDao :
     PacenoteWrites,
+    BackupDao,
     ArchiveDao {
     @Query("SELECT * FROM routine WHERE id = :id AND deleted_at IS NULL")
     suspend fun routine(id: String): RoutineEntity?

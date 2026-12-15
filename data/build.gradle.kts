@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 room {
@@ -27,6 +28,7 @@ android {
 
 dependencies {
     api(project(":core"))
+    implementation(libs.serialization.json)
     implementation(libs.room.runtime)
     implementation(libs.coroutines.android)
     ksp(libs.room.compiler)

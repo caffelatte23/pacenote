@@ -44,7 +44,7 @@ Pacenote の仕様の正本。実装計画は GitHub の issue で管理する�
 | SC04 | ルーティーン詳細 | 今期の進捗、カレンダーで後から記録、期間ごとの推移 | SC01・SC02のカード | `SoftDetail` |
 | SC05 | 編集・追加 | 頻度と回数、曜日、リマインド、休止、アーカイブ | SC03の行・追加、SC04の編集 | `SoftEdit`、`SoftPause` |
 | SC06 | きせかえ | テーマ選択、ダークモード連動 | SC03のパレットボタン | `ThemePicker` |
-| SC07 | 設定 | 週のはじまり、遅れの判定、通知、バックアップ | SC03のヘッダー | `SoftSettings` |
+| SC07 | 設定 | 週のはじまり、遅れの判定、通知、自動バックアップ、JSONの書き出し・確認後の全置換 | SC03のヘッダー | `SoftSettings` |
 | SC08 | アーカイブ一覧 | しまったルーティーンの確認・復元・完全削除 | SC03の一番下 | `SoftArchive` |
 | SC09 | 初回起動 | ようこそ → 例から選ぶ → 通知の許可 | 初回のみ | `SoftOnboarding` |
 
@@ -117,6 +117,16 @@ Pacenote の仕様の正本。実装計画は GitHub の issue で管理する�
 | notifications\_enabled | 通知の全体オンオフ |
 | morning\_time | 朝のお知らせの時刻（HH:MM、既定 08:00） |
 | late\_tolerance | strict（0.3）／ normal（0.6、既定）／ loose（1.0） |
+
+**バックアップ（SC07「データ」）**
+
+Android の自動バックアップと端末間転送の対象は、設定を含むデータベース（`pacenote.db`、`pacenote.db-wal`、`pacenote.db-shm`）に限る。
+「ファイルに書き出す」は、論理削除済みの行も含めて5テーブルを1つの JSON ファイルに保存する。
+形式は version（整数の 1）と routine、routine_target、log、pause、setting の配列で、各行の列名は camelCase とする。
+
+「ファイルから読み込む」は、ファイルの選択後に現在のデータと設定をすべて置き換えることを確認する。
+承認後に形式と参照の整合性を検証し、5テーブルを1トランザクションで置き換える。
+キャンセル時や検証・書き込みの失敗時は元のデータを保持する。
 
 ## 5. ペース計算と集計
 

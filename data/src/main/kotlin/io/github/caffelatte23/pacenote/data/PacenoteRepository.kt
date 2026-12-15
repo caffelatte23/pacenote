@@ -85,6 +85,7 @@ class PacenoteRepository internal constructor(
 ) {
     private val dao = db.dao()
 
+    val backup = Backup(db, afterWrite)
     val settings = Settings()
 
     inner class Settings internal constructor() {
