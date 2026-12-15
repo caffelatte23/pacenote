@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -196,7 +197,7 @@ private fun Action(
     Box(
         Modifier
             .fillMaxWidth()
-            .clip(CircleShape)
+            .clip(RoundedCornerShape(27.dp))
             .background(background)
             .clickable(enabled, role = Role.Button, onClick = onClick)
             .heightIn(min = 54.dp),
@@ -221,7 +222,7 @@ private fun Welcome() {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Initial(Example.RUN)
                 Label(stringResource(R.string.example_run), Modifier.weight(1f), size = 15)
-                Label(stringResource(R.string.now_count, 1, 2), size = 17)
+                Label(stringResource(R.string.now_count, 1, 2), Modifier.clearAndSetSemantics {}, size = 17)
             }
             PreviewBar()
             Label(stringResource(R.string.intro_hint), size = 12, color = colors.muted)
@@ -254,7 +255,7 @@ private fun PreviewBar() {
 private fun Initial(example: Example) {
     val colors = LocalPacenoteColors.current
     Box(
-        Modifier.size(40.dp).background(colors.pairs[example.ordinal].soft, CircleShape).clearAndSetSemantics {
+        Modifier.sizeIn(40.dp, 40.dp).background(colors.pairs[example.ordinal].soft, CircleShape).clearAndSetSemantics {
         },
         contentAlignment = Alignment.Center,
     ) {
@@ -295,7 +296,7 @@ private fun Examples(
                 }
                 Box(
                     Modifier
-                        .size(26.dp)
+                        .sizeIn(26.dp, 26.dp)
                         .clearAndSetSemantics {
                         }.then(
                             if (on) {

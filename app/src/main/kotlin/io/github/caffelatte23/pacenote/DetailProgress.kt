@@ -3,6 +3,7 @@ package io.github.caffelatte23.pacenote
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,12 +13,14 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
@@ -68,7 +71,7 @@ internal fun DetailProgress(
                 .fillMaxWidth()
                 .heightIn(min = 52.dp)
                 .background(colors.accentStrong, CircleShape)
-                .clickable { toggle(today) },
+                .clickable(role = Role.Button) { toggle(today) },
             contentAlignment = Alignment.Center,
         ) {
             Label(
@@ -142,7 +145,10 @@ private fun ProgressSummary(
 private fun WeekDots(state: DetailState) {
     val today = state.today
     val colors = LocalPacenoteColors.current
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
         val start = Period.WEEK.rangeContaining(today, LocalSettings.current.weekStart).start
         repeat(DayOfWeek.entries.size) { index ->
             val date = start.plusDays(index.toLong())

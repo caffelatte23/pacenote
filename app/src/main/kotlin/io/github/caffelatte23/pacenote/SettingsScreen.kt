@@ -40,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -74,7 +75,10 @@ internal fun PreferencePage(
             .padding(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Box(Modifier.clickable(onClick = onBack).heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) {
+        Box(
+            Modifier.clickable(role = Role.Button, onClick = onBack).heightIn(min = 48.dp),
+            contentAlignment = Alignment.CenterStart,
+        ) {
             Label(stringResource(R.string.settings_back), color = colors.accentStrong)
         }
         Label(stringResource(title), size = 24)
@@ -103,14 +107,14 @@ internal fun SettingsScreen(
     PreferencePage(R.string.settings, onBack) { save ->
         Section(R.string.settings_appearance) {
             Row(
-                Modifier.fillMaxWidth().clickable(onClick = onTheme).heightIn(min = 56.dp),
+                Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onTheme).heightIn(min = 56.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Label(stringResource(R.string.theme_picker), Modifier.weight(1f), size = 15)
                 Spacer(Modifier.size(14.dp).background(settings.theme.palette.ringWeek, CircleShape))
                 Label(stringResource(settings.theme.title), color = colors.muted)
-                Label(stringResource(R.string.summary_right), color = colors.muted)
+                Label(stringResource(R.string.summary_right), Modifier.clearAndSetSemantics {}, color = colors.muted)
             }
             Divider()
             Row(Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -218,7 +222,7 @@ private fun Choices(
                 ManageLabel(
                     stringResource(label),
                     13.sp,
-                    color = if (active) colors.accentStrong else colors.muted,
+                    color = if (active) colors.accentStrong else colors.secondaryOnTrack,
                     bold = active,
                 )
             }
@@ -275,7 +279,7 @@ private fun Notifications(save: SaveSetting) {
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .clickable {
+                    .clickable(role = Role.Button) {
                         val intent = Intent(ACTION_APP_NOTIFICATION_SETTINGS)
                         context.startActivity(intent.putExtra(EXTRA_APP_PACKAGE, context.packageName))
                     }.heightIn(min = 48.dp),
@@ -288,7 +292,7 @@ private fun Notifications(save: SaveSetting) {
         Row(
             Modifier
                 .fillMaxWidth()
-                .clickable(enabled = settings.notifications) {
+                .clickable(role = Role.Button, enabled = settings.notifications) {
                     expanded = !expanded
                 }.heightIn(min = 60.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -298,7 +302,7 @@ private fun Notifications(save: SaveSetting) {
                 settings.morning.toString(),
                 Modifier.background(colors.track, CircleShape).padding(horizontal = 12.dp, vertical = 6.dp),
                 size = 16,
-                color = if (settings.notifications) colors.ink else colors.muted,
+                color = if (settings.notifications) colors.ink else colors.secondaryOnTrack,
             )
         }
         if (expanded) TimePicker(settings.morning) { save("morning_time", it.toString()) }

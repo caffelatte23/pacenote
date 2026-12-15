@@ -22,6 +22,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -43,6 +44,26 @@ class NowScreenTest {
 
     private fun awaitText(text: String) {
         compose.waitUntil(5000L) { compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp")
+    fun largeTextKeepsPaceAndEditActionsReachable() {
+        RuntimeEnvironment.setFontScale(2f)
+        compose.activityRule.scenario.recreate()
+        add(Period.MONTH, 31)
+        awaitText("今週")
+        val week = compose.onNodeWithText("今週").fetchSemanticsNode().boundsInRoot
+        val month = compose.onNodeWithText("今月").fetchSemanticsNode().boundsInRoot
+        org.junit.Assert.assertTrue(month.top >= week.bottom)
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasContentDescription("読書を1回記録"))
+        compose.onNodeWithText("読書").performScrollTo().performClick()
+        awaitText("日付をタップで記録・取消")
+        compose.onNodeWithText("翌月").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("編集").performClick()
+        awaitText("ルーティーンを編集")
+        compose.onNodeWithText("保存").assertIsDisplayed()
+        compose.onNodeWithText("キャンセル").assertIsDisplayed()
     }
 
     @Test

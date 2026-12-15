@@ -97,7 +97,11 @@ internal fun RoutinesScreen(
         if (paused.isNotEmpty()) PausedGroup(paused, onNavigate)
         val archived = data?.routines.orEmpty().count { it.archivedAt != null }
         Box(
-            Modifier.align(Alignment.CenterHorizontally).clickable { onNavigate(Archive) }.heightIn(min = 48.dp),
+            Modifier
+                .align(Alignment.CenterHorizontally)
+                .clickable(role = Role.Button) {
+                    onNavigate(Archive)
+                }.heightIn(min = 48.dp),
             contentAlignment = Alignment.Center,
         ) {
             ManageLabel(
@@ -156,7 +160,7 @@ private fun ManageHeader(
             Box(
                 Modifier
                     .background(colors.accentStrong, CircleShape)
-                    .clickable { onNavigate(Add) }
+                    .clickable(role = Role.Button) { onNavigate(Add) }
                     .heightIn(min = 48.dp)
                     .padding(horizontal = 12.dp),
                 contentAlignment = Alignment.Center,

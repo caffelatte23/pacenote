@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -22,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.caffelatte23.pacenote.core.PaceStatus
@@ -132,6 +134,7 @@ private fun ThemeCard(
             }
             Label(
                 stringResource(if (active) R.string.theme_selected else R.string.theme_empty),
+                Modifier.clearAndSetSemantics {},
                 color = colors.accentStrong,
             )
         }
@@ -149,7 +152,12 @@ private fun ThemePreview() {
         Label(stringResource(R.string.theme_preview), size = 15)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(
-                Modifier.size(42.dp).background(colors.pairs.first().soft, CircleShape),
+                Modifier
+                    .sizeIn(
+                        42.dp,
+                        42.dp,
+                    ).clearAndSetSemantics {}
+                    .background(colors.pairs.first().soft, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Label(gym.take(1))
@@ -158,7 +166,7 @@ private fun ThemePreview() {
                 Label(gym, size = 16)
                 ManageLabel(stringResource(R.string.now_weekly, GOAL, DAYS), 12.sp, color = colors.muted)
             }
-            Label(stringResource(R.string.now_count, 1, GOAL), size = 18)
+            Label(stringResource(R.string.now_count, 1, GOAL), Modifier.clearAndSetSemantics {}, size = 18)
         }
         PaceBar(GOAL, 1, EXPECTED, 0)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

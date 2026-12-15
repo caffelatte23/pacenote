@@ -137,6 +137,7 @@ private fun PauseSheet(
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
             Box(
                 Modifier.matchParentSize().clickable(
+                    role = Role.Button,
                     onClickLabel = stringResource(R.string.dismiss_action),
                     onClick = dismiss,
                 ),

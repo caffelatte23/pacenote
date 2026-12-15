@@ -1,4 +1,4 @@
-﻿package io.github.caffelatte23.pacenote
+package io.github.caffelatte23.pacenote
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
@@ -36,9 +37,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -68,6 +71,12 @@ import java.util.Locale
 
 private fun RoutineData.withPending(extra: Log?) =
     if (extra == null || logs.any { it.id == extra.id }) logs else logs + extra
+
+internal val androidx.compose.ui.unit.Density.largeText get() = fontScale > TextScale.LARGE
+
+private object TextScale {
+    const val LARGE = 1.3f
+}
 
 private data class Notice(
     val message: String,
@@ -152,7 +161,7 @@ internal fun NowScreen(
                 Offset(size.width - 50.dp.toPx(), 40.dp.toPx()),
             )
             drawCircle(
-                palette.extras?.deco2 ?: palette.accentSoft,
+                palette.decoration,
                 35.dp.toPx(),
                 Offset(size.width - 75.dp.toPx(), 75.dp.toPx()),
             )
@@ -218,12 +227,10 @@ private fun NowList(
             }
         }
         item {
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .background(colors.surface, RoundedCornerShape(26.dp))
-                    .padding(16.dp),
+            FlowRow(
+                Modifier.fillMaxWidth().background(colors.surface, RoundedCornerShape(26.dp)).padding(16.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
+                maxItemsInEachRow = if (LocalDensity.current.largeText) 1 else 2,
             ) {
                 Ring(Period.WEEK, paces, today, Modifier.weight(1f))
                 Ring(Period.MONTH, paces, today, Modifier.weight(1f))
@@ -256,7 +263,8 @@ private fun Daily(
     ) {
         Box(
             Modifier
-                .size(30.dp)
+                .sizeIn(30.dp, 30.dp)
+                .clearAndSetSemantics {}
                 .background(if (done) colors.doneBg else colors.track, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
@@ -302,10 +310,9 @@ private fun EmptyNow(onAdd: () -> Unit) {
                     example,
                     Modifier
                         .clip(
-                            CircleShape,
-                        ).background(
-                            colors.pairs[index].soft,
-                        ).clickable(role = Role.Button, onClick = onAdd)
+                            RoundedCornerShape(24.dp),
+                        ).background(colors.pairs[index].soft)
+                        .clickable(role = Role.Button, onClick = onAdd)
                         .heightIn(min = 48.dp)
                         .padding(14.dp),
                 )
@@ -348,9 +355,9 @@ private fun LazyListScope.doneItems(
                         routine.name + " " + stringResource(R.string.now_count, pace.actual, pace.adjustedTarget),
                         Modifier
                             .padding(vertical = 4.dp)
-                            .clip(CircleShape)
+                            .clip(RoundedCornerShape(24.dp))
                             .background(colors.pairs[routine.colorSlot].soft)
-                            .clickable { onDetail(routine.id) }
+                            .clickable(role = Role.Button) { onDetail(routine.id) }
                             .heightIn(min = 48.dp)
                             .padding(14.dp),
                     )

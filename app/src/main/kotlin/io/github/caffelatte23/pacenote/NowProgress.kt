@@ -1,4 +1,4 @@
-﻿package io.github.caffelatte23.pacenote
+package io.github.caffelatte23.pacenote
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -23,6 +23,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -120,12 +121,16 @@ internal fun PaceCard(
             .fillMaxWidth()
             .clip(RoundedCornerShape(24.dp))
             .background(colors.surface)
-            .clickable(onClick = onDetail)
+            .clickable(role = Role.Button, onClick = onDetail)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.size(40.dp).background(pair.soft, CircleShape), contentAlignment = Alignment.Center) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+            maxItemsInEachRow = if (LocalDensity.current.largeText) 2 else 4,
+        ) {
+            Box(Modifier.sizeIn(40.dp, 40.dp).background(pair.soft, CircleShape), contentAlignment = Alignment.Center) {
                 Label(name.substring(0, name.offsetByCodePoints(0, 1)), Modifier.clearAndSetSemantics {}, size = 18)
             }
             Column(Modifier.weight(1f)) {
@@ -143,7 +148,7 @@ internal fun PaceCard(
                     .clip(CircleShape)
                     .background(pair.soft)
                     .clickable(role = Role.Button, onClick = onLog)
-                    .semantics { contentDescription = description }
+                    .clearAndSetSemantics { contentDescription = description }
                     .sizeIn(minWidth = 48.dp, minHeight = 48.dp),
                 contentAlignment = Alignment.Center,
             ) {

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -25,6 +26,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.caffelatte23.pacenote.core.Pace
@@ -167,7 +170,8 @@ private fun DetailContent(
         ) {
             Box(
                 Modifier
-                    .size(52.dp)
+                    .sizeIn(52.dp, 52.dp)
+                    .clearAndSetSemantics {}
                     .background(colors.pairs[routine.colorSlot].soft, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
@@ -211,7 +215,7 @@ private fun DetailHeader(
         Label(
             stringResource(R.string.detail_back),
             Modifier
-                .clickable(onClick = onBack)
+                .clickable(role = Role.Button, onClick = onBack)
                 .padding(14.dp),
             size = 15,
         )
@@ -219,7 +223,7 @@ private fun DetailHeader(
             Label(
                 stringResource(R.string.detail_edit),
                 Modifier
-                    .clickable(onClick = onEdit)
+                    .clickable(role = Role.Button, onClick = onEdit)
                     .padding(14.dp),
                 size = 15,
                 color = colors.accentStrong,
