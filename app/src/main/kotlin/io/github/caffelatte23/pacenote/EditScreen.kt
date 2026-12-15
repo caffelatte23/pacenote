@@ -30,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -196,35 +197,40 @@ private fun EditHeader(
     onSave: () -> Unit,
 ) {
     val colors = LocalPacenoteColors.current
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 8.dp).heightIn(min = 56.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Cancel(onClose)
-        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            ManageLabel(stringResource(if (creating) R.string.edit_add else R.string.edit_edit), 16.sp, bold = true)
-        }
-        Box(
-            Modifier
-                .background(
-                    colors.accentStrong,
-                    CircleShape,
-                ).clickable(
-                    enabled = !saving,
-                    role = Role.Button,
-                    onClick = onSave,
-                ).widthIn(min = 48.dp)
-                .heightIn(min = 48.dp)
-                .padding(horizontal = 18.dp),
-            contentAlignment = Alignment.Center,
+    val large = LocalDensity.current.largeText
+    val title = stringResource(if (creating) R.string.edit_add else R.string.edit_edit)
+    Column {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 8.dp).heightIn(min = 56.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            ManageLabel(
-                stringResource(if (creating) R.string.edit_create else R.string.edit_save),
-                14.sp,
-                color = colors.surface,
-                bold = true,
-            )
+            Cancel(onClose)
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                if (!large) ManageLabel(title, 16.sp, bold = true)
+            }
+            Box(
+                Modifier
+                    .background(
+                        colors.accentStrong,
+                        CircleShape,
+                    ).clickable(
+                        enabled = !saving,
+                        role = Role.Button,
+                        onClick = onSave,
+                    ).widthIn(min = 48.dp)
+                    .heightIn(min = 48.dp)
+                    .padding(horizontal = 18.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                ManageLabel(
+                    stringResource(if (creating) R.string.edit_create else R.string.edit_save),
+                    14.sp,
+                    color = colors.surface,
+                    bold = true,
+                )
+            }
         }
+        if (large) ManageLabel(title, 16.sp, Modifier.padding(horizontal = 20.dp), bold = true)
     }
 }
 

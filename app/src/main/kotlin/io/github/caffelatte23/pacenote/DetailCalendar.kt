@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
@@ -56,15 +57,19 @@ internal fun DetailCalendar(
             Label(
                 stringResource(R.string.detail_previous),
                 Modifier
-                    .clickable(enabled = previous) { month = month.minusMonths(1) }
+                    .clickable(role = Role.Button, enabled = previous) { month = month.minusMonths(1) }
                     .padding(14.dp),
                 color = if (previous) colors.accentStrong else colors.muted,
             )
-            Label(stringResource(R.string.detail_title, month.year, month.monthValue), size = 16)
+            Label(
+                stringResource(R.string.detail_title, month.year, month.monthValue),
+                Modifier.weight(1f, fill = false),
+                size = 16,
+            )
             Label(
                 stringResource(R.string.detail_next),
                 Modifier
-                    .clickable(enabled = next) { month = month.plusMonths(1) }
+                    .clickable(role = Role.Button, enabled = next) { month = month.plusMonths(1) }
                     .padding(14.dp),
                 color = if (next) colors.accentStrong else colors.muted,
             )
@@ -148,7 +153,7 @@ private fun CalendarDay(
             .heightIn(min = 48.dp)
             .then(outline)
             .background(fill, CircleShape)
-            .clickable(enabled = enabled) { toggle(date) }
+            .clickable(role = Role.Button, enabled = enabled) { toggle(date) }
             .clearAndSetSemantics {
                 contentDescription = description
             },

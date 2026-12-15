@@ -32,7 +32,10 @@ class SummaryScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "w360dp-h640dp")
     fun switchesPeriodMovesBackAndOpensDetail() {
+        org.robolectric.RuntimeEnvironment.setFontScale(2f)
+        compose.activityRule.scenario.recreate()
         val repository = (compose.activity.application as PacenoteApplication).container.repository
         runBlocking {
             repository.saveRoutine(
@@ -55,7 +58,7 @@ class SummaryScreenTest {
         compose.onAllNodes(hasContentDescription("対象外", substring = true)).assertCountEquals(5)
         compose.onNodeWithContentDescription("達成率0%（進行中）", substring = true).assertExists()
         compose.onNodeWithContentDescription("次の期間").performScrollTo().performClick()
-        compose.onNodeWithText("読書").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("1回中0回、目安", substring = true).performScrollTo().performClick()
         awaitText("編集")
     }
 }

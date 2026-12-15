@@ -219,7 +219,8 @@ internal fun SummaryTrend(
                                 null
                             }
                         }
-                    if (label != null) Label(label, size = 11, color = colors.muted)
+                    val cell = Modifier.weight(1f, fill = false).clearAndSetSemantics {}
+                    if (label != null) Label(label, cell, size = 11, color = colors.muted)
                 }
             }
         }

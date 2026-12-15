@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -32,6 +33,8 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -66,6 +69,9 @@ internal fun RoutineGroup(
                 val move = { to: Int ->
                     if (index != to) onMove(item.routine.id, items[to].routine.id, to > index)
                 }
+                val id =
+                    item.routine.id.value
+                        .toString()
                 var offset by remember(items, index) { mutableFloatStateOf(0f) }
                 Row(
                     Modifier
@@ -75,19 +81,19 @@ internal fun RoutineGroup(
                         .graphicsLayer { translationY = offset }
                         .background(if (offset == 0f) colors.surface else colors.accentSoft, RoundedCornerShape(20.dp))
                         .moveActions(index, items.lastIndex, move)
-                        .clickable {
-                            onNavigate(
-                                Edit(
-                                    item.routine.id.value
-                                        .toString(),
-                                ),
-                            )
+                        .clickable(role = Role.Button) {
+                            onNavigate(Edit(id))
                         }.heightIn(min = 68.dp)
                         .padding(start = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    ItemName(item.routine, item.progress(), Modifier.weight(1f))
+                    ItemName(
+                        item.routine,
+                        item.progress(),
+                        Modifier.weight(1f),
+                        noteColor = if (offset == 0f) colors.muted else colors.secondaryOnAccent,
+                    )
                     ManageLabel(
                         item.frequency(),
                         12.sp,
@@ -274,7 +280,7 @@ internal fun PausedGroup(
                 Modifier
                     .fillMaxWidth()
                     .background(colors.track, RoundedCornerShape(24.dp))
-                    .clickable {
+                    .clickable(role = Role.Button) {
                         onNavigate(
                             Edit(
                                 item.routine.id.value
@@ -295,24 +301,28 @@ internal fun ItemName(
     note: String,
     modifier: Modifier = Modifier,
     paused: Boolean = false,
+    noteColor: androidx.compose.ui.graphics.Color = LocalPacenoteColors.current.muted,
 ) {
     val colors = LocalPacenoteColors.current
     val pair = colors.pairs[routine.colorSlot]
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(
-            Modifier.size(40.dp).background(if (paused) colors.surface else pair.soft, CircleShape),
+            Modifier
+                .sizeIn(40.dp, 40.dp)
+                .clearAndSetSemantics {
+                }.background(if (paused) colors.surface else pair.soft, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             if (paused) {
                 Image(painterResource(R.drawable.ic_pause), null, colorFilter = ColorFilter.tint(colors.muted))
             } else {
                 val name = routine.name
-                ManageLabel(name.substring(0, name.offsetByCodePoints(0, 1)), 15.sp, color = pair.strong, bold = true)
+                ManageLabel(name.substring(0, name.offsetByCodePoints(0, 1)), 15.sp, bold = true)
             }
         }
         Column {
             ManageLabel(routine.name, 15.sp, bold = true)
-            ManageLabel(note, 12.sp, color = colors.muted)
+            ManageLabel(note, 12.sp, color = if (paused) colors.secondaryOnTrack else noteColor)
         }
     }
 }

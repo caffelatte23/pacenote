@@ -11,6 +11,7 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsSelected
@@ -174,12 +175,16 @@ class SettingsScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "w360dp-h640dp")
     fun selectedPaletteAppearsInSettings() {
+        org.robolectric.RuntimeEnvironment.setFontScale(2f)
+        compose.activityRule.scenario.recreate()
         open("きせかえ")
-        compose.onNodeWithText("ミント").performClick()
+        compose.onNodeWithContentDescription("3回中1回、目安1.7回").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("ミント").performScrollTo().performClick()
         await(hasText("ミント") and isSelected())
         compose.onNodeWithText("ミント").assertIsSelected()
-        compose.onNodeWithText("〈 ルーティーン").performClick()
+        compose.onNodeWithText("〈 ルーティーン").performScrollTo().performClick()
         compose.onNodeWithContentDescription("設定").performClick()
         awaitText("ミント")
     }

@@ -23,7 +23,11 @@ internal data class PacenoteColors(
     val doneFg: Color,
     val pairs: List<RoutineColors>,
     val extras: ExtraColors? = null,
-)
+) {
+    val secondaryOnTrack get() = if (this === PacenotePalettes.simple) ink else muted
+    val secondaryOnAccent get() = if (this === PacenotePalettes.mint || this === PacenotePalettes.night) muted else ink
+    val decoration get() = extras?.deco2 ?: if (secondaryOnAccent == muted) accentSoft else track
+}
 
 internal data class RoutineColors(
     val soft: Color,

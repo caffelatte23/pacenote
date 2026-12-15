@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -169,7 +170,8 @@ private fun StepButton(
             .clickable(enabled, role = Role.Button, onClick = click),
         contentAlignment = Alignment.Center,
     ) {
-        ManageLabel(stringResource(if (plus) R.string.edit_plus else R.string.edit_minus), 22.sp, bold = true)
+        val symbol = stringResource(if (plus) R.string.edit_plus else R.string.edit_minus)
+        ManageLabel(symbol, 22.sp, Modifier.clearAndSetSemantics {}, bold = true)
     }
 }
 

@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -160,7 +161,7 @@ private fun SummaryList(
             Column(
                 Modifier
                     .background(colors.surface, RoundedCornerShape(top, top, bottom, bottom))
-                    .clickable { onDetail(pace.routine.id) }
+                    .clickable(role = Role.Button) { onDetail(pace.routine.id) }
                     .padding(horizontal = 18.dp),
             ) {
                 if (index > 0) Spacer(Modifier.fillMaxWidth().height(1.dp).background(colors.track))
@@ -192,6 +193,7 @@ private fun ReviewRow(pace: Pace) {
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.Center,
+            maxItemsInEachRow = if (LocalDensity.current.largeText) 1 else 3,
         ) {
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                 Spacer(Modifier.size(10.dp).background(colors.pairs[pace.routine.colorSlot].strong, CircleShape))
