@@ -22,10 +22,14 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         window.isNavigationBarContrastEnforced = false
         val repository = (application as PacenoteApplication).container.repository
+        var firstLoad = true
         setContent {
             val loaded by repository.settings.values.collectAsStateWithLifecycle(null)
             val settings = loaded ?: return@setContent
-            LaunchedEffect(settings.notifications, settings.morning) { scheduleMorning(settings) }
+            LaunchedEffect(settings.notifications, settings.morning) {
+                scheduleMorning(settings, keepPending = firstLoad)
+                firstLoad = false
+            }
             PacenoteTheme(settings.theme.palette, settings.autoNight) {
                 val colors = LocalPacenoteColors.current
                 val darkBarIcons = colors.bg.luminance() > colors.ink.luminance()

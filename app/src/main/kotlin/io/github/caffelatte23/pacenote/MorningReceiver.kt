@@ -22,17 +22,27 @@ import java.time.ZonedDateTime
 
 private const val MORNING = "io.github.caffelatte23.pacenote.MORNING"
 
-internal fun Context.scheduleMorning(settings: AppSettings) {
+internal fun Context.scheduleMorning(
+    settings: AppSettings,
+    keepPending: Boolean = false,
+) {
     val alarms = requireNotNull(getSystemService(AlarmManager::class.java))
     val intent = Intent(this, MorningReceiver::class.java).setAction(MORNING)
-    val alarm = PendingIntent.getBroadcast(this, 0, intent, PendingIntent.FLAG_IMMUTABLE)
-    if (settings.notifications) {
-        val now = ZonedDateTime.now()
-        val next = nextMorning(now.toLocalDateTime(), settings.morning).atZone(now.zone)
-        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.toInstant().toEpochMilli(), alarm)
-    } else {
-        alarms.cancel(alarm)
+    val flags = PendingIntent.FLAG_IMMUTABLE
+    val pending = PendingIntent.getBroadcast(this, 0, intent, flags or PendingIntent.FLAG_NO_CREATE)
+    if (!settings.notifications) {
+        pending?.let {
+            alarms.cancel(it)
+            it.cancel()
+        }
+        return
     }
+    // 指定時刻を過ぎても、配信待ちのアラームが残っていることがある。
+    if (keepPending && pending != null) return
+    val alarm = pending ?: PendingIntent.getBroadcast(this, 0, intent, flags)
+    val now = ZonedDateTime.now()
+    val next = nextMorning(now.toLocalDateTime(), settings.morning).atZone(now.zone)
+    alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.toInstant().toEpochMilli(), alarm)
 }
 
 class MorningReceiver : BroadcastReceiver() {

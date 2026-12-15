@@ -1,6 +1,8 @@
 package io.github.caffelatte23.pacenote
 
 import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.Intent
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -15,8 +17,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.test.core.app.ActivityScenario
 import io.github.caffelatte23.pacenote.core.Period
 import io.github.caffelatte23.pacenote.core.WeekStart
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertSame
 import org.junit.Rule
@@ -26,6 +30,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.time.LocalDate
+import java.time.ZonedDateTime
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = ReturningApplication::class)
@@ -60,6 +65,29 @@ class SettingsScreenTest {
     }
 
     @Test
+    fun launchSchedulesOnceAndPreservesOverdueDelivery() {
+        awaitText("ルーティーン")
+        val app = compose.activity.application
+        val manager = requireNotNull(app.getSystemService(AlarmManager::class.java))
+        val alarms = shadowOf(manager)
+        assertEquals(1, alarms.scheduledAlarms.size)
+        compose.activityRule.scenario.close()
+        val intent = Intent(app, MorningReceiver::class.java).setAction("io.github.caffelatte23.pacenote.MORNING")
+        val alarm = PendingIntent.getBroadcast(app, 0, intent, PendingIntent.FLAG_IMMUTABLE)
+        val overdue =
+            ZonedDateTime
+                .now()
+                .minusMinutes(2)
+                .toInstant()
+                .toEpochMilli()
+        manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, overdue, alarm)
+        ActivityScenario.launch(MainActivity::class.java).use {
+            awaitText("ルーティーン")
+            assertEquals(overdue, alarms.scheduledAlarms.single().triggerAtMs)
+        }
+    }
+
+    @Test
     fun editsTimeAndDisablesNotifications() {
         open("設定")
         val alarms = shadowOf(requireNotNull(compose.activity.getSystemService(AlarmManager::class.java)))
@@ -78,6 +106,7 @@ class SettingsScreenTest {
         val toggle = compose.onNodeWithText("お知らせを使う")
         toggle.performClick()
         await(hasText("09:00") and !isNotEnabled())
+        compose.waitUntil(5000L) { alarms.scheduledAlarms.size == 1 }
         val activity = shadowOf(compose.activity)
         val request = activity.lastRequestedPermission
         assertNotNull(request)
