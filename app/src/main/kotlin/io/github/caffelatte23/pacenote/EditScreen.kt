@@ -72,7 +72,9 @@ internal fun EditScreen(
     modifier: Modifier = Modifier,
     onSaveComplete: () -> Unit = onClose,
 ) {
-    val repository = (LocalContext.current.applicationContext as PacenoteApplication).container.repository
+    val app = LocalContext.current.applicationContext as PacenoteApplication
+    val repository = app.container.repository
+    val requestPermission = rememberNotificationRequest()
     val today = remember { LocalDate.now() }
     val snapshot by remember(repository) { repository.observe(today..today) }.collectAsStateWithLifecycle(null)
     val data = snapshot ?: return
@@ -100,13 +102,10 @@ internal fun EditScreen(
             RoutineActions(routine, data.pauses, repository, onClose)
         }
     }) {
-        repository.saveRoutine(
-            it,
-            repository.settings.values
-                .first()
-                .weekStart,
-            routine?.id,
-        )
+        val settings = repository.settings.values.first()
+        repository.saveRoutine(it, settings.weekStart, routine?.id)
+        val afterOnboarding = settings.onboarded || app.skipOnboarding
+        if (afterOnboarding && it.reminder.enablesReminder(routine?.reminder)) requestPermission()
     }
 }
 
@@ -175,6 +174,9 @@ private fun EditForm(
         }
     }
 }
+
+private fun Reminder.enablesReminder(previous: Reminder?): Boolean =
+    this != Reminder.Off && (previous == null || previous == Reminder.Off)
 
 @Composable
 private fun Cancel(onClose: () -> Unit) {
