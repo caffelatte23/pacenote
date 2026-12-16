@@ -6,6 +6,7 @@ import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -15,6 +16,7 @@ import io.github.caffelatte23.pacenote.core.paceOn
 import io.github.caffelatte23.pacenote.data.seedSamples
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -40,7 +42,12 @@ class DetailScreenTest {
         compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("ジム"))
         compose.onNodeWithText("ジム").performScrollTo().performClick()
         awaitText("しばらくお休みする")
-        compose.onNodeWithText("しばらくお休みする").performScrollTo().performClick()
+        val pause = compose.onNodeWithText("しばらくお休みする").performScrollTo()
+        val bounds = pause.fetchSemanticsNode().boundsInRoot
+        val stats = compose.onNodeWithTag("historyStats").fetchSemanticsNode().boundsInRoot
+        assertEquals(stats.left, bounds.left)
+        assertEquals(stats.right, bounds.right)
+        pause.performClick()
         compose.onNodeWithText("ジムをしばらくお休み").assertExists()
         compose.onNodeWithText("お休みする").performScrollTo().performClick()
         awaitText("再開する")

@@ -1,5 +1,6 @@
 package io.github.caffelatte23.pacenote
 
+import androidx.activity.compose.setContent
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -14,6 +15,9 @@ import io.github.caffelatte23.pacenote.core.Period
 import io.github.caffelatte23.pacenote.core.Reminder
 import io.github.caffelatte23.pacenote.core.WeekStart
 import io.github.caffelatte23.pacenote.data.RoutineInput
+import io.github.caffelatte23.pacenote.theme.PacenoteTheme
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
@@ -29,6 +33,53 @@ class SummaryScreenTest {
 
     private fun awaitText(text: String) {
         compose.waitUntil(5000L) { compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun keepsPreviousSummaryUntilLastSelectionIsReady() {
+        val ready = CompletableDeferred<Unit>()
+        val older = CompletableDeferred<Unit>()
+        compose.runOnUiThread {
+            compose.activity.setContent {
+                PacenoteTheme {
+                    SummaryContent(
+                        load = { window, periods ->
+                            flow {
+                                if (window.period == Period.MONTH) ready.await()
+                                if (periods != window.offsets) older.await()
+                                emit(window.reviews(emptyList(), emptyList(), emptyList(), emptyList(), periods))
+                            }
+                        },
+                        onDetail = {},
+                    )
+                }
+            }
+        }
+        val weeks = "これまでの12週"
+        awaitText(weeks)
+        compose.onNodeWithText("月").performClick()
+        compose.onNodeWithText(weeks, useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithText(weeks).assertDoesNotExist()
+        compose.onNodeWithContentDescription("前の期間").assertDoesNotExist()
+        compose.onNodeWithText("週").performClick()
+        compose.onNodeWithText("月").performClick()
+        ready.complete(Unit)
+        awaitText("これまでの6か月")
+        compose.onNodeWithText(weeks).assertDoesNotExist()
+        val previous = compose.onNodeWithContentDescription("前の期間")
+        previous.assertIsDisplayed()
+        repeat(6) { previous.performClick() }
+        val month = java.time.YearMonth.now()
+
+        fun title(offset: Long): String {
+            val date = month.minusMonths(offset)
+            return compose.activity.getString(R.string.detail_title, date.year, date.monthValue)
+        }
+        compose.onNodeWithText(title(5), useUnmergedTree = true).assertIsDisplayed()
+        previous.assertDoesNotExist()
+        older.complete(Unit)
+        awaitText(title(6))
+        previous.assertIsDisplayed()
     }
 
     @Test

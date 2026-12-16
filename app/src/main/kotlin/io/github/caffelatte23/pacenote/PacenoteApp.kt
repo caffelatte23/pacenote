@@ -1,7 +1,10 @@
 package io.github.caffelatte23.pacenote
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.updateTransition
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,6 +12,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -63,19 +67,34 @@ private fun AppNavigation(
 ) {
     val controller = rememberNavController()
     val entry by controller.currentBackStackEntryAsState()
-    val selected = tabs.find { entry?.destination?.hasRoute(it.route::class) == true }
+    val selected = tabs.find { entry?.destination?.hasRoute(it.route::class) ?: (it.route == initial) }
     Column(modifier.fillMaxSize().background(LocalPacenoteColors.current.bg)) {
         NavHost(
             controller,
             startDestination = initial,
             modifier = Modifier.weight(1f).safeDrawingPadding(),
-            enterTransition = { fadeIn(Motion.change()) },
-            exitTransition = { fadeOut(Motion.change()) },
+            enterTransition = { Motion.enter() },
+            exitTransition = { Motion.exit() },
+            popEnterTransition = {
+                Motion.enter(
+                    back = tabs.none { initialState.destination.hasRoute(it.route::class) },
+                )
+            },
+            popExitTransition = { Motion.exit() },
+            predictivePopEnterTransition = { Motion.enter(back = true) },
+            predictivePopExitTransition = { Motion.exit() },
         ) {
             destinations(controller)
         }
-        if (selected != null) {
-            BottomTabs(selected, onSelect = { tab ->
+        val bar = updateTransition(selected)
+        bar.AnimatedVisibility(
+            visible = { it != null },
+            enter = fadeIn(Motion.screen()) + expandVertically(Motion.screen(), expandFrom = Alignment.Bottom),
+            exit = Motion.exit() + shrinkVertically(Motion.change(), shrinkTowards = Alignment.Bottom),
+        ) {
+            val visibleTab = selected ?: bar.currentState ?: return@AnimatedVisibility
+            BottomTabs(visibleTab, onSelect = { tab ->
+                if (selected == null) return@BottomTabs
                 controller.navigate(tab.route) {
                     popUpTo<Now> { saveState = true }
                     launchSingleTop = true

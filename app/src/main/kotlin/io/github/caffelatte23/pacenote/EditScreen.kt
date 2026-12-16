@@ -1,6 +1,7 @@
 package io.github.caffelatte23.pacenote
 
 import android.database.sqlite.SQLiteException
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -100,7 +101,7 @@ internal fun EditScreen(
         )
     EditForm(initial, routine == null, onClose, modifier, onSaveComplete = onSaveComplete, actions = {
         if (routine != null && routine.archivedAt == null) {
-            RoutineActions(routine, data.pauses, repository, onClose)
+            RoutineActions(routine, data.pauses, repository, onArchive = onClose)
         }
     }) {
         val settings = repository.settings.values.first()
@@ -163,12 +164,14 @@ private fun EditForm(
         ) {
             NameField(field, error?.takeUnless { it == R.string.edit_invalid && isValidRoutineName(name) })
             ColorChoices(slot) { slot = it }
-            Frequency(period, count, mode == ReminderMode.LATE, {
-                period = it
-                count = it.defaultCount()
-            }, { count = it })
-            if (period != Period.DAY) {
-                PreferredDays(days) { days = if (it in days) days - it else days + it }
+            Column(Modifier.animateContentSize(Motion.move()), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+                Frequency(period, count, mode == ReminderMode.LATE, {
+                    period = it
+                    count = it.defaultCount()
+                }, { count = it })
+                if (period != Period.DAY) {
+                    PreferredDays(days) { days = if (it in days) days - it else days + it }
+                }
             }
             Reminders(mode, time, { mode = it }, { time = it })
             if (!saving) actions()

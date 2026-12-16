@@ -195,7 +195,7 @@ private fun DetailContent(
         DetailCalendar(state, toggle)
         DetailHistory(state)
         if (routine.archivedAt == null) {
-            RoutineActions(routine, state.pauses, repository)
+            RoutineActions(routine, state.pauses, repository, modifier = Modifier.padding(horizontal = 20.dp))
         }
     }
 }

@@ -197,27 +197,14 @@ private fun PeriodChoices(
     period: Period,
     select: (Period) -> Unit,
 ) {
-    val colors = LocalPacenoteColors.current
     val labels = listOf(R.string.manage_daily, R.string.manage_weekly, R.string.manage_monthly)
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .selectableGroup()
-            .background(colors.surface, CircleShape)
-            .padding(4.dp),
-    ) {
-        Period.entries.forEach { option ->
-            val active = option == period
-            Box(
-                Modifier
-                    .weight(1f)
-                    .background(selectionColor(active, colors.accentSoft, colors.surface), CircleShape)
-                    .selectable(active, role = Role.RadioButton) { if (!active) select(option) }
-                    .heightIn(min = 48.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                ManageLabel(stringResource(labels[option.ordinal]), 14.sp, bold = active)
-            }
-        }
+    PeriodSelector(
+        options = Period.entries,
+        selected = period,
+        role = Role.RadioButton,
+        onSelect = { if (it != period) select(it) },
+        modifier = Modifier.fillMaxWidth(),
+    ) { option, active ->
+        ManageLabel(stringResource(labels[option.ordinal]), 14.sp, bold = active)
     }
 }
