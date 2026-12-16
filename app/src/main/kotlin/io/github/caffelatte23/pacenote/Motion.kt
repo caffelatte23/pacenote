@@ -1,5 +1,6 @@
 package io.github.caffelatte23.pacenote
 
+import androidx.compose.animation.core.EaseInOut
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -22,7 +23,8 @@ internal object Motion {
     private const val PRESS = 120
     private const val CHANGE = 200
     private const val MOVE = 300
-    private const val SCREEN = 350
+    private const val SCREEN = 300
+    private const val LEAVE = 150
     private const val ENTER_SCALE = 0.97f
     private const val RETURN_SCALE = 1.03f
     const val PRESSED_SCALE = 0.96f
@@ -30,9 +32,12 @@ internal object Motion {
     fun <T> screen() = tween<T>(SCREEN, easing = LinearOutSlowInEasing)
 
     fun enter(back: Boolean = false) =
-        fadeIn(screen()) + scaleIn(screen(), initialScale = if (back) RETURN_SCALE else ENTER_SCALE)
+        fadeIn(tween(SCREEN, easing = EaseInOut)) +
+            scaleIn(screen(), initialScale = if (back) RETURN_SCALE else ENTER_SCALE)
 
-    fun exit() = fadeOut(change())
+    fun <T> leave() = tween<T>(LEAVE, easing = LinearOutSlowInEasing)
+
+    fun exit() = fadeOut(leave())
 
     fun <T> press() = tween<T>(PRESS, easing = LinearOutSlowInEasing)
 
