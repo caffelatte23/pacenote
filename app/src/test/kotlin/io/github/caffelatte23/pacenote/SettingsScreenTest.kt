@@ -78,7 +78,7 @@ class SettingsScreenTest {
         val app = compose.activity.application
         val manager = requireNotNull(app.getSystemService(AlarmManager::class.java))
         val alarms = shadowOf(manager)
-        assertEquals(1, alarms.scheduledAlarms.size)
+        compose.waitUntil(5000L) { alarms.scheduledAlarms.size == 1 }
         compose.activityRule.scenario.close()
         val intent = Intent(app, MorningReceiver::class.java).setAction("io.github.caffelatte23.pacenote.MORNING")
         val alarm = PendingIntent.getBroadcast(app, 0, intent, PendingIntent.FLAG_IMMUTABLE)
@@ -99,6 +99,7 @@ class SettingsScreenTest {
     fun editsTimeAndDisablesNotifications() {
         open("設定")
         val alarms = shadowOf(requireNotNull(compose.activity.getSystemService(AlarmManager::class.java)))
+        compose.waitUntil(5000L) { alarms.scheduledAlarms.size == 1 }
         val initial = alarms.scheduledAlarms.single().triggerAtMs
         compose.onNodeWithText("きびしめ").performClick()
         awaitText("目安より0.3回以上遅れたら「すこし遅れ」にします")
