@@ -71,6 +71,7 @@ internal fun RoutineActions(
     routine: Routine,
     pauses: List<Pause>,
     repository: PacenoteRepository,
+    modifier: Modifier = Modifier,
     onArchive: (() -> Unit)? = null,
 ) {
     val today = LocalDate.now()
@@ -94,7 +95,7 @@ internal fun RoutineActions(
             }
         }
     }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (failed) ManageLabel(stringResource(R.string.edit_failed), 14.sp)
         if (active.isEmpty()) {
             RoutineAction(R.string.detail_pause, enabled = !busy) { open = true }

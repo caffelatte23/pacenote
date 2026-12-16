@@ -23,11 +23,15 @@ internal data class PacenoteColors(
     val doneFg: Color,
     val pairs: List<RoutineColors>,
     val extras: ExtraColors? = null,
-) {
-    val secondaryOnTrack get() = if (this === PacenotePalettes.simple) ink else muted
-    val secondaryOnAccent get() = if (this === PacenotePalettes.mint || this === PacenotePalettes.night) muted else ink
-    val decoration get() = extras?.deco2 ?: if (secondaryOnAccent == muted) accentSoft else track
-}
+    val secondaryOnTrack: Color = muted,
+    val secondaryOnAccent: Color = ink,
+    val decoration: Color = extras?.deco2 ?: if (secondaryOnAccent == muted) accentSoft else track,
+    val addForeground: Color = surface,
+    val firstDecoration: Color = extras?.deco1 ?: doneBg,
+    val history: Color = extras?.histCurrent ?: accentSoft,
+    val previewForeground: Color = extras?.accentOn ?: bg,
+    val accentForeground: Color = extras?.accentOn ?: surface,
+)
 
 internal data class RoutineColors(
     val soft: Color,
@@ -112,7 +116,7 @@ internal object PacenotePalettes {
                     RoutineColors(Color(0xFFFDF0D5), Color(0xFFD9A441)),
                     RoutineColors(Color(0xFFFBE3E3), Color(0xFFD98080)),
                 ),
-        )
+        ).run { copy(secondaryOnAccent = muted, decoration = accentSoft) }
 
     val lavender =
         PacenoteColors(
@@ -170,7 +174,7 @@ internal object PacenotePalettes {
                     RoutineColors(Color(0xFF4A3340), Color(0xFFEE9DBE)),
                     RoutineColors(Color(0xFF3A4A30), Color(0xFFA9D47E)),
                 ),
-        )
+        ).run { copy(secondaryOnAccent = muted, decoration = accentSoft, addForeground = bg) }
 
     val simple =
         PacenoteColors(
@@ -223,5 +227,5 @@ internal object PacenotePalettes {
                     histCurrent = Color(0xFFD6D6D4),
                     paused = Color(0xFFEFEFEE),
                 ),
-        )
+        ).run { copy(secondaryOnTrack = ink) }
 }

@@ -203,7 +203,7 @@ private fun Action(
             .heightIn(min = 54.dp),
         contentAlignment = Alignment.Center,
     ) {
-        val foreground = colors.extras?.accentOn ?: colors.surface
+        val foreground = colors.accentForeground
         Label(text, size = 16, color = if (enabled && primary) foreground else colors.ink)
     }
 }
@@ -314,7 +314,7 @@ private fun Examples(
                         Label(
                             stringResource(R.string.intro_checked),
                             color =
-                                colors.extras?.accentOn ?: colors.surface,
+                                colors.accentForeground,
                         )
                     }
                 }

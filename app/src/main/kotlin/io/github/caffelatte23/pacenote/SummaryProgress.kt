@@ -76,6 +76,7 @@ internal fun SummaryCard(
     window: ReviewWindow,
     review: Review,
     current: Boolean,
+    active: Boolean,
     onMove: (Int) -> Unit,
 ) {
     val colors = LocalPacenoteColors.current
@@ -89,7 +90,7 @@ internal fun SummaryCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Arrow(true, true) { onMove(1) }
+            Arrow(true, active) { onMove(1) }
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                 Label(
                     review.title(window.period),
@@ -98,7 +99,7 @@ internal fun SummaryCard(
                     color = colors.muted,
                 )
             }
-            Arrow(false, !current) { onMove(-1) }
+            Arrow(false, active && !current) { onMove(-1) }
         }
         if (summary.total == 0) {
             Label(stringResource(R.string.summary_empty))
@@ -271,7 +272,7 @@ private fun TrendBar(
         }
     val text = stringResource(R.string.summary_bar, review.title(period), result)
     val description = if (current) stringResource(R.string.summary_current, text) else text
-    val tone = if (current) colors.extras?.histCurrent ?: colors.accentSoft else period.tone()
+    val tone = if (current) colors.history else period.tone()
     Box(
         modifier.clearAndSetSemantics {
             contentDescription = description

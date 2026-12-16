@@ -22,14 +22,14 @@ class ContrastTest {
                         assertTrue("$theme $text / $background = $ratio", ratio >= 4.5)
                     }
                 }
-                val first = extras?.deco1 ?: doneBg
+                val first = firstDecoration
                 checkText(ink, listOf(bg, surface, track, accentSoft, first, decoration))
                 pairs.forEach { checkText(ink, listOf(it.soft)) }
                 checkText(muted, listOf(bg, surface, first, decoration))
                 checkText(secondaryOnTrack, listOf(track))
                 checkText(secondaryOnAccent, listOf(accentSoft))
                 checkText(accentStrong, listOf(bg, surface))
-                checkText(extras?.accentOn ?: surface, listOf(accentStrong))
+                checkText(accentForeground, listOf(accentStrong))
                 checkText(lateFg, listOf(lateBg, bg, surface))
                 checkText(okFg, listOf(okBg))
                 checkText(doneFg, listOf(doneBg))

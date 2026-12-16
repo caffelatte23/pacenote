@@ -1,5 +1,6 @@
 package io.github.caffelatte23.pacenote
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -70,13 +71,13 @@ internal fun DetailProgress(
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = 52.dp)
-                .background(colors.accentStrong, CircleShape)
-                .clickable(role = Role.Button) { toggle(today) },
+                .logButton { toggle(today) }
+                .background(colors.accentStrong, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Label(
                 stringResource(if (logged) R.string.detail_cancel else R.string.detail_log),
-                color = colors.extras?.accentOn ?: colors.surface,
+                color = colors.accentForeground,
             )
         }
     }
@@ -208,9 +209,9 @@ internal fun PaceBadge(status: PaceStatus) {
     Label(
         stringResource(text),
         Modifier
-            .background(bg, CircleShape)
+            .background(animateColorAsState(bg, Motion.change()).value, CircleShape)
             .padding(horizontal = 10.dp, vertical = 3.dp),
         size = 11,
-        color = fg,
+        color = animateColorAsState(fg, Motion.change()).value,
     )
 }

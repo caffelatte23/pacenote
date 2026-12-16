@@ -1,5 +1,7 @@
 package io.github.caffelatte23.pacenote
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -49,8 +51,11 @@ private object RingAngles {
 }
 
 @androidx.compose.runtime.Composable
-internal fun Heading(title: Int) {
-    Label(stringResource(title), Modifier.padding(top = 8.dp), size = 18)
+internal fun Heading(
+    title: Int,
+    modifier: Modifier = Modifier,
+) {
+    Label(stringResource(title), modifier.padding(top = 8.dp), size = 18)
 }
 
 @androidx.compose.runtime.Composable
@@ -109,6 +114,7 @@ internal fun PaceCard(
     today: LocalDate,
     onDetail: () -> Unit,
     onLog: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val colors = LocalPacenoteColors.current
     val pair = colors.pairs[pace.routine.colorSlot]
@@ -117,7 +123,7 @@ internal fun PaceCard(
     val name = pace.routine.name
     val description = stringResource(R.string.now_log, name)
     Column(
-        Modifier
+        modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(24.dp))
             .background(colors.surface)
@@ -138,16 +144,16 @@ internal fun PaceCard(
                 val meta = if (period == Period.WEEK) R.string.now_weekly else R.string.now_monthly
                 Label(stringResource(meta, pace.adjustedTarget, days), size = 12, color = colors.muted)
             }
-            Label(
-                stringResource(R.string.now_count, pace.actual, pace.adjustedTarget),
-                Modifier.clearAndSetSemantics {},
-                size = 17,
-            )
+            Crossfade(pace.actual, Modifier.clearAndSetSemantics {}, Motion.change()) { count ->
+                Label(
+                    stringResource(R.string.now_count, count, pace.adjustedTarget),
+                    size = 17,
+                )
+            }
             Box(
                 Modifier
-                    .clip(CircleShape)
-                    .background(pair.soft)
-                    .clickable(role = Role.Button, onClick = onLog)
+                    .logButton(onLog)
+                    .background(pair.soft, CircleShape)
                     .clearAndSetSemantics { contentDescription = description }
                     .sizeIn(minWidth = 48.dp, minHeight = 48.dp),
                 contentAlignment = Alignment.Center,
@@ -178,13 +184,14 @@ internal fun PaceBar(
 ) {
     val colors = LocalPacenoteColors.current
     val description = stringResource(R.string.now_pace, target, actual, expected)
+    val progress = animateFloatAsState(minOf(actual, target).toFloat() / target, Motion.move())
     Canvas(modifier.fillMaxWidth().height(16.dp).semantics { contentDescription = description }) {
         val marker = size.width * expected.toFloat() / target
         val width = 8.dp.toPx()
         val start = Offset(width / 2, center.y)
         drawLine(colors.track, start, Offset(size.width - start.x, center.y), width, StrokeCap.Round)
-        if (actual > 0) {
-            val end = start.x + (size.width - width) * minOf(actual, target) / target
+        if (progress.value > 0f) {
+            val end = start.x + (size.width - width) * progress.value
             drawLine(colors.pairs[slot].strong, start, Offset(end, center.y), width, StrokeCap.Round)
         }
         drawLine(colors.ink, Offset(marker, 0f), Offset(marker, size.height), 2.dp.toPx())
@@ -202,10 +209,10 @@ private fun PaceHint(
         Label(
             stringResource(if (late) R.string.now_slow else R.string.now_ok),
             Modifier
-                .background(if (late) colors.lateBg else colors.okBg, CircleShape)
+                .background(selectionColor(late, colors.lateBg, colors.okBg), CircleShape)
                 .padding(horizontal = 10.dp, vertical = 4.dp),
             size = 12,
-            color = if (late) colors.lateFg else colors.okFg,
+            color = selectionColor(late, colors.lateFg, colors.okFg),
         )
         Label(
             stringResource(R.string.now_hint, pace.adjustedTarget - pace.actual, days),
@@ -225,13 +232,14 @@ internal fun ProgressCircle(
     track: Color = LocalPacenoteColors.current.track,
     strokeWidth: androidx.compose.ui.unit.Dp = 8.dp,
 ) {
+    val sweep = animateFloatAsState(progress, Motion.move())
     Canvas(modifier) {
         val stroke = Stroke(strokeWidth.toPx(), cap = StrokeCap.Round)
         drawCircle(track, style = stroke)
         drawArc(
             color,
             RingAngles.TOP_ANGLE,
-            RingAngles.FULL_CIRCLE * progress,
+            RingAngles.FULL_CIRCLE * sweep.value,
             false,
             style = stroke,
         )

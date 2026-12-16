@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -47,6 +48,7 @@ internal fun DetailHistory(
         Row(
             Modifier
                 .fillMaxWidth()
+                .testTag("historyStats")
                 .background(colors.surface, RoundedCornerShape(24.dp))
                 .padding(vertical = 16.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
@@ -113,7 +115,7 @@ private fun Trend(state: DetailState) {
                 val description = item.description()
                 val color =
                     when {
-                        current -> colors.extras?.histCurrent ?: colors.accentSoft
+                        current -> colors.history
                         item.achieved -> pair.strong
                         else -> pair.soft
                     }
