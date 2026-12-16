@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.kover)
     alias(libs.plugins.android.application)
@@ -17,7 +19,30 @@ android {
         minSdk = 35
         targetSdk = 37
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.0.0"
+    }
+
+    val signingDir = layout.projectDirectory.dir(providers.systemProperty("user.home").get() + "/.pacenote")
+    val signing = providers.fileContents(signingDir.file("signing.properties")).asText.orNull
+    buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
+        }
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            if (signing != null) {
+                val properties = Properties().apply { load(signing.reader()) }
+                signingConfig =
+                    signingConfigs.create("release") {
+                        storeFile = signingDir.file("release.jks").asFile
+                        storePassword = properties.getProperty("storePassword")
+                        keyAlias = properties.getProperty("keyAlias")
+                        keyPassword = properties.getProperty("keyPassword")
+                    }
+            }
+        }
     }
 
     testOptions.unitTests.isIncludeAndroidResources = true

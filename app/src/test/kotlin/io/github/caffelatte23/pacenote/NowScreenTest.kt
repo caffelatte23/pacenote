@@ -83,6 +83,7 @@ class NowScreenTest {
         val data = runBlocking { repository.observe(today..today).first() }
         val pace = requireNotNull(data.routines.single().paceOn(today, WeekStart.MONDAY, data.targets))
         awaitText("0/${pace.adjustedTarget}")
+        compose.onNodeWithText("月31回", substring = true).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("0/0").assertIsDisplayed()
         val description = compose.activity.getString(R.string.now_pace, pace.adjustedTarget, 0, pace.expected)
         compose.onNodeWithContentDescription(description).performScrollTo().assertIsDisplayed()
