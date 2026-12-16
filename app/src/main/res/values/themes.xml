@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 画面の色は Compose 側のトークンで塗る。ここはウィンドウの土台だけ -->
-    <style name="Theme.Pacenote" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- 画面の色は Compose 側のトークンで塗る。ここは起動画面とウィンドウの土台だけ -->
+    <style name="Theme.Pacenote" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window_bg</item>
+    </style>
 </resources>

@@ -142,7 +142,7 @@ internal fun PaceCard(
             Column(Modifier.weight(1f)) {
                 Label(name, size = 17)
                 val meta = if (period == Period.WEEK) R.string.now_weekly else R.string.now_monthly
-                Label(stringResource(meta, pace.adjustedTarget, days), size = 12, color = colors.muted)
+                Label(stringResource(meta, pace.target.targetCount, days), size = 12, color = colors.muted)
             }
             Crossfade(pace.actual, Modifier.clearAndSetSemantics {}, Motion.change()) { count ->
                 Label(
