@@ -15,6 +15,7 @@
 - `mise run check` — ktlint（Spotless 経由、Compose ルール込み）・detekt・Android Lint・単体テスト。警告もエラー扱い。CI も同じ `check` を回す
 - `mise run format` — ktlint で整形
 - `mise run install` — 実機にデバッグビルドを入れて起動
+- `mise run release` — 署名したリリース版を実機に上書き導入して起動。署名鍵は `~/.pacenote/release.jks`、署名設定は同じ場所の `signing.properties`。鍵を失うと上書き更新できない
 
 git フックは hk（`hk.pkl`、`hk install` で有効化）。コミット時に整形と detekt、push 時に CI と同じ全チェックが走る。GitHub Actions は PR のときだけ動かす。
 

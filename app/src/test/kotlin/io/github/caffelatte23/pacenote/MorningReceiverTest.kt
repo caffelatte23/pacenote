@@ -99,8 +99,9 @@ class MorningReceiverTest {
     private fun messages() =
         manager.activeNotifications.associate {
             val notification = it.notification
-            notification.extras.getString(Notification.EXTRA_TEXT) to
-                shadowOf(notification.contentIntent).savedIntent.dataString
+            val intent = shadowOf(notification.contentIntent).savedIntent
+            assertEquals(app.packageName, intent.component?.packageName)
+            notification.extras.getString(Notification.EXTRA_TEXT) to intent.dataString
         }
 
     @Test

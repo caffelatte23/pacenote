@@ -26,5 +26,12 @@ run = "gradlew connectedDebugAndroidTest"
 description = "実機にデバッグビルドを入れて起動する"
 run = [
   "gradlew installDebug",
+  "adb shell am start -n io.github.caffelatte23.pacenote.debug/io.github.caffelatte23.pacenote.MainActivity",
+]
+
+[tasks.release]
+description = "署名したリリース版を実機に上書き導入して起動する"
+run = [
+  "gradlew installRelease",
   "adb shell am start -n io.github.caffelatte23.pacenote/.MainActivity",
 ]

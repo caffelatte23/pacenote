@@ -1,0 +1,24 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="@color/peach_ring_month"
+        android:pathData="M-16 106 A66 36 0 0 1 116 106 A66 36 0 0 1 -16 106 Z" />
+    <group android:pivotX="54" android:pivotY="54" android:rotation="-4"
+        android:scaleX="0.86" android:scaleY="0.86" android:translateY="-4">
+        <path android:strokeColor="@color/peach_ink" android:strokeWidth="8"
+            android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M31 72 H66 Q76 72 76 61 V57" />
+        <path android:strokeColor="@color/peach_ink" android:strokeWidth="3"
+            android:strokeLineCap="round" android:pathData="M74 55 L71 46 M78 55 L80 46" />
+        <path android:fillColor="@color/peach_accent_soft"
+            android:pathData="M49 31.5 a18.5 18.5 0 1 1 0 37 a18.5 18.5 0 1 1 0 -37 Z" />
+        <path android:strokeColor="@color/peach_surface" android:strokeWidth="8"
+            android:pathData="M49 35.5 a14.5 14.5 0 1 1 0 29 a14.5 14.5 0 1 1 0 -29 Z" />
+        <path android:strokeColor="@color/peach_ring_week" android:strokeWidth="8"
+            android:strokeLineCap="round" android:pathData="M49 35.5 A14.5 14.5 0 1 1 34.76 52.72" />
+        <path android:fillColor="@color/peach_ring_week"
+            android:pathData="M49 46 a4 4 0 1 1 0 8 a4 4 0 1 1 0 -8 Z" />
+    </group>
+</vector>
