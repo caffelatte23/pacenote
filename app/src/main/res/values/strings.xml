@@ -266,8 +266,8 @@
     <string name="theme_lavender">ラベンダー</string>
     <string name="theme_night">よる</string>
     <string name="theme_simple">シンプル</string>
-    <string name="theme_subtitle">選ぶとすぐにアプリ全体の色が変わります</string>
-    <string name="theme_auto">夜は「よる」に切り替える</string>
+    <string name="theme_subtitle">上が昼、下が夜の色です。「よる」はいつも同じ色です。</string>
+    <string name="theme_auto">夜の配色に切り替える</string>
     <string name="theme_auto_note">端末のダークモードに合わせます</string>
     <string name="theme_footer">ルーティーンごとの色も、テーマに合わせたトーンに自動で変わります。どれを選んでも「すこし遅れ／いい調子／できた」の色の意味は同じです。</string>
     <string name="theme_selected">✓</string>

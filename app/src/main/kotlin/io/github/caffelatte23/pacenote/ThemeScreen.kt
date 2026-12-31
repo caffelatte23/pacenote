@@ -30,22 +30,14 @@ import io.github.caffelatte23.pacenote.core.PaceStatus
 import io.github.caffelatte23.pacenote.data.AppTheme
 import io.github.caffelatte23.pacenote.theme.LocalPacenoteColors
 import io.github.caffelatte23.pacenote.theme.LocalSettings
-import io.github.caffelatte23.pacenote.theme.PacenotePalettes
+import io.github.caffelatte23.pacenote.theme.PacenoteColors
+import io.github.caffelatte23.pacenote.theme.palette
 
 private const val PROGRESS = 0.64f
 private const val SWATCHES = 4
 private const val GOAL = 3
 private const val DAYS = 4
 private const val EXPECTED = 1.7
-
-internal val AppTheme.palette get() =
-    when (this) {
-        AppTheme.PEACH -> PacenotePalettes.peach
-        AppTheme.MINT -> PacenotePalettes.mint
-        AppTheme.LAVENDER -> PacenotePalettes.lavender
-        AppTheme.NIGHT -> PacenotePalettes.night
-        AppTheme.SIMPLE -> PacenotePalettes.simple
-    }
 
 internal val AppTheme.title get() =
     when (this) {
@@ -92,7 +84,6 @@ private fun ThemeCard(
     choose: () -> Unit,
 ) {
     val colors = LocalPacenoteColors.current
-    val palette = theme.palette
     val shape = RoundedCornerShape(22.dp)
     val border = Modifier.border(3.dp, selectionColor(active, colors.accentStrong, colors.surface), shape)
     Column(
@@ -105,27 +96,9 @@ private fun ThemeCard(
             .padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Box(
-            Modifier.fillMaxWidth().height(76.dp).background(palette.bg, RoundedCornerShape(14.dp)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Row(
-                Modifier.background(palette.surface, RoundedCornerShape(12.dp)).padding(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                ProgressCircle(
-                    PROGRESS,
-                    palette.ringWeek,
-                    Modifier.padding(4.dp).size(22.dp),
-                    palette.track,
-                    4.dp,
-                )
-                palette.pairs
-                    .take(
-                        SWATCHES,
-                    ).forEach { Spacer(Modifier.size(10.dp).background(it.strong, CircleShape)) }
-            }
+        Column {
+            ThemeSample(theme.palette(dark = false))
+            ThemeSample(theme.palette(dark = true))
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -137,6 +110,32 @@ private fun ThemeCard(
                 Modifier.clearAndSetSemantics {},
                 color = colors.accentStrong,
             )
+        }
+    }
+}
+
+@Composable
+private fun ThemeSample(palette: PacenoteColors) {
+    Box(
+        Modifier.fillMaxWidth().height(44.dp).background(palette.bg, RoundedCornerShape(14.dp)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(
+            Modifier.background(palette.surface, RoundedCornerShape(12.dp)).padding(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            ProgressCircle(
+                PROGRESS,
+                palette.ringWeek,
+                Modifier.padding(4.dp).size(18.dp),
+                palette.track,
+                4.dp,
+            )
+            palette.pairs
+                .take(
+                    SWATCHES,
+                ).forEach { Spacer(Modifier.size(10.dp).background(it.strong, CircleShape)) }
         }
     }
 }

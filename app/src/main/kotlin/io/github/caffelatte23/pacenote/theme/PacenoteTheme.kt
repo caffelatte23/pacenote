@@ -11,6 +11,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import io.github.caffelatte23.pacenote.Motion
 import io.github.caffelatte23.pacenote.data.AppSettings
+import io.github.caffelatte23.pacenote.data.AppTheme
 
 @Suppress("ComposeCompositionLocalUsage")
 internal val LocalPacenoteColors =
@@ -20,13 +21,25 @@ internal val LocalPacenoteColors =
 @Suppress("ComposeCompositionLocalUsage")
 internal val LocalSettings = staticCompositionLocalOf<AppSettings> { AppSettings() }
 
+internal fun AppTheme.palette(
+    dark: Boolean,
+    autoNight: Boolean = true,
+): PacenoteColors =
+    when (this) {
+        AppTheme.PEACH -> if (dark && autoNight) PacenotePalettes.peachNight else PacenotePalettes.peach
+        AppTheme.MINT -> if (dark && autoNight) PacenotePalettes.mintNight else PacenotePalettes.mint
+        AppTheme.LAVENDER -> if (dark && autoNight) PacenotePalettes.lavenderNight else PacenotePalettes.lavender
+        AppTheme.NIGHT -> PacenotePalettes.night
+        AppTheme.SIMPLE -> if (dark && autoNight) PacenotePalettes.simpleNight else PacenotePalettes.simple
+    }
+
 @Composable
 internal fun PacenoteTheme(
-    colors: PacenoteColors = PacenotePalettes.peach,
+    theme: AppTheme = AppTheme.PEACH,
     followSystemDarkTheme: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val palette = if (followSystemDarkTheme && isSystemInDarkTheme()) PacenotePalettes.night else colors
+    val palette = theme.palette(isSystemInDarkTheme(), followSystemDarkTheme)
     CompositionLocalProvider(LocalPacenoteColors provides palette.animated(), content = content)
 }
 

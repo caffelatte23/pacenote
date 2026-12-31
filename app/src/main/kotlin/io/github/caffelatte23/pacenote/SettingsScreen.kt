@@ -112,7 +112,7 @@ internal fun SettingsScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Label(stringResource(R.string.theme_picker), Modifier.weight(1f), size = 15)
-                Spacer(Modifier.size(14.dp).background(settings.theme.palette.ringWeek, CircleShape))
+                Spacer(Modifier.size(14.dp).background(colors.ringWeek, CircleShape))
                 Label(stringResource(settings.theme.title), color = colors.muted)
                 Label(stringResource(R.string.summary_right), Modifier.clearAndSetSemantics {}, color = colors.muted)
             }
