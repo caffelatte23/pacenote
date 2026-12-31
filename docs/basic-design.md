@@ -28,7 +28,7 @@ Pacenote の仕様の正本。実装計画は GitHub の issue で管理する�
 | F11 | 過去の期間を見る | ふりかえりで前の週・月へ移る |
 | F12 | 遅れ気味通知 | 目安を下回ったときだけ、やりやすい曜日の朝に1回 |
 | F13 | 時刻通知 | 決まった曜日・時刻に通知 |
-| F14 | きせかえ | 5テーマから選ぶ。端末のダークモードに合わせて「よる」に切替 |
+| F14 | きせかえ | 5テーマから選ぶ。端末のダークモードに合わせて選んだテーマの夜の配色に切替 |
 | F15 | 週のはじまり設定 | 月曜または日曜。アプリ全体で共通 |
 | F16 | バックアップ | Androidの自動バックアップに加え、JSONの書き出しと読み込み |
 
@@ -43,7 +43,7 @@ Pacenote の仕様の正本。実装計画は GitHub の issue で管理する�
 | SC03 | ルーティーン | 頻度別の一覧、並べ替え、休止中 | タブ | `SoftManage` |
 | SC04 | ルーティーン詳細 | 今期の進捗、カレンダーで後から記録、期間ごとの推移 | SC01・SC02のカード | `SoftDetail` |
 | SC05 | 編集・追加 | 頻度と回数、曜日、リマインド、休止、アーカイブ | SC03の行・追加、SC04の編集 | `SoftEdit`、`SoftPause` |
-| SC06 | きせかえ | テーマ選択、ダークモード連動 | SC03のパレットボタン | `ThemePicker` |
+| SC06 | きせかえ | 昼と夜の見本を見てテーマを選択、ダークモード連動の設定 | SC03のパレットボタン | `ThemePicker` |
 | SC07 | 設定 | 週のはじまり、遅れの判定、通知、自動バックアップ、JSONの書き出し・確認後の全置換 | SC03のヘッダー | `SoftSettings` |
 | SC08 | アーカイブ一覧 | しまったルーティーンの確認・復元・完全削除 | SC03の一番下 | `SoftArchive` |
 | SC09 | 初回起動 | ようこそ → 例から選ぶ → 通知の許可 | 初回のみ | `SoftOnboarding` |
@@ -112,8 +112,8 @@ Pacenote の仕様の正本。実装計画は GitHub の issue で管理する�
 | --- | --- |
 | onboarded | 初回起動を完了したか（true ／ false、未設定は false） |
 | week\_start | mon ／ sun |
-| theme | peach ／ mint ／ lavender ／ night ／ simple |
-| theme\_auto\_night | ダークモード時に night にするか |
+| theme | peach ／ mint ／ lavender ／ night ／ simple。night（よる）は昼も夜も同じ配色 |
+| theme\_auto\_night | オンなら端末のダークモード時に選択中のテーマの夜の配色を使う。オフなら昼の配色で固定 |
 | notifications\_enabled | 通知の全体オンオフ |
 | morning\_time | 朝のお知らせの時刻（HH:MM、既定 08:00） |
 | late\_tolerance | strict（0.3）／ normal（0.6、既定）／ loose（1.0） |

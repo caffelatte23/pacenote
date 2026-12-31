@@ -31,7 +31,7 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(Unit) {
                 withContext(Dispatchers.IO) { app.scheduleReminders(keepPending = true) }
             }
-            PacenoteTheme(settings.theme.palette, settings.autoNight) {
+            PacenoteTheme(settings.theme, settings.autoNight) {
                 val colors = LocalPacenoteColors.current
                 val darkBarIcons = colors.bg.luminance() > colors.ink.luminance()
                 SideEffect {

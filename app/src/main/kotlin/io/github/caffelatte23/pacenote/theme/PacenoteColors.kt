@@ -228,4 +228,144 @@ internal object PacenotePalettes {
                     paused = Color(0xFFEFEFEE),
                 ),
         ).run { copy(secondaryOnTrack = ink) }
+
+    val peachNight =
+        PacenoteColors(
+            bg = Color(0xFF221C1B),
+            surface = Color(0xFF2E2625),
+            ink = Color(0xFFF6EFEC),
+            muted = Color(0xFFBDB0AB),
+            track = Color(0xFF3F3533),
+            accentSoft = Color(0xFF4A3732),
+            accentStrong = Color(0xFFF0A58C),
+            ringWeek = Color(0xFFF0A58C),
+            ringMonth = Color(0xFFB9A3F0),
+            lateBg = Color(0xFF4A3732),
+            lateFg = Color(0xFFF5B9A3),
+            okBg = Color(0xFF2F4A40),
+            okFg = Color(0xFF9EE0C3),
+            doneBg = Color(0xFF4A4230),
+            doneFg = Color(0xFFF0D48A),
+            pairs =
+                listOf(
+                    RoutineColors(Color(0xFF4A3732), Color(0xFFF0A58C)),
+                    RoutineColors(Color(0xFF2F4A40), Color(0xFF7FD1AE)),
+                    RoutineColors(Color(0xFF33405C), Color(0xFF93B2F0)),
+                    RoutineColors(Color(0xFF4A4230), Color(0xFFEAC46A)),
+                    RoutineColors(Color(0xFF3E3655), Color(0xFFB9A3F0)),
+                    RoutineColors(Color(0xFF4A3340), Color(0xFFEE9DBE)),
+                    RoutineColors(Color(0xFF3A4A30), Color(0xFFA9D47E)),
+                ),
+        ).run { copy(secondaryOnAccent = muted, decoration = accentSoft, addForeground = bg) }
+
+    val mintNight =
+        PacenoteColors(
+            bg = Color(0xFF19201E),
+            surface = Color(0xFF232C29),
+            ink = Color(0xFFEEF5F2),
+            muted = Color(0xFFA9B9B2),
+            track = Color(0xFF33403B),
+            accentSoft = Color(0xFF2F4A40),
+            accentStrong = Color(0xFF7FD1AE),
+            ringWeek = Color(0xFF7FD1AE),
+            ringMonth = Color(0xFF93B2F0),
+            lateBg = Color(0xFF4A3732),
+            lateFg = Color(0xFFF5B9A3),
+            okBg = Color(0xFF2F4A40),
+            okFg = Color(0xFF9EE0C3),
+            doneBg = Color(0xFF4A4230),
+            doneFg = Color(0xFFF0D48A),
+            pairs =
+                listOf(
+                    RoutineColors(Color(0xFF2F4A40), Color(0xFF7FD1AE)),
+                    RoutineColors(Color(0xFF33405C), Color(0xFF93B2F0)),
+                    RoutineColors(Color(0xFF3A4A30), Color(0xFFA9D47E)),
+                    RoutineColors(Color(0xFF2C4848), Color(0xFF7FD3D3)),
+                    RoutineColors(Color(0xFF3E3655), Color(0xFFB9A3F0)),
+                    RoutineColors(Color(0xFF4A4230), Color(0xFFEAC46A)),
+                    RoutineColors(Color(0xFF4A3333), Color(0xFFF0A0A0)),
+                ),
+        ).run { copy(secondaryOnAccent = muted, decoration = accentSoft, addForeground = bg) }
+
+    val lavenderNight =
+        PacenoteColors(
+            bg = Color(0xFF1D1A28),
+            surface = Color(0xFF282436),
+            ink = Color(0xFFF1EEF8),
+            muted = Color(0xFFB2ACC4),
+            track = Color(0xFF3A354B),
+            accentSoft = Color(0xFF3E3655),
+            accentStrong = Color(0xFFB9A3F0),
+            ringWeek = Color(0xFFB9A3F0),
+            ringMonth = Color(0xFFEE9DBE),
+            lateBg = Color(0xFF4A3732),
+            lateFg = Color(0xFFF5B9A3),
+            okBg = Color(0xFF2F4A40),
+            okFg = Color(0xFF9EE0C3),
+            doneBg = Color(0xFF4A4230),
+            doneFg = Color(0xFFF0D48A),
+            pairs =
+                listOf(
+                    RoutineColors(Color(0xFF3E3655), Color(0xFFB9A3F0)),
+                    RoutineColors(Color(0xFF4A3340), Color(0xFFEE9DBE)),
+                    RoutineColors(Color(0xFF33405C), Color(0xFF93B2F0)),
+                    RoutineColors(Color(0xFF4A3A2E), Color(0xFFF0B48A)),
+                    RoutineColors(Color(0xFF2F4A40), Color(0xFF7FD1AE)),
+                    RoutineColors(Color(0xFF4A4230), Color(0xFFEAC46A)),
+                    RoutineColors(Color(0xFF43344F), Color(0xFFD3A3EE)),
+                ),
+        ).run { copy(secondaryOnAccent = muted, decoration = accentSoft, addForeground = bg) }
+
+    val simpleNight =
+        PacenoteColors(
+            bg = Color(0xFF1A1A1A),
+            surface = Color(0xFF252525),
+            ink = Color(0xFFEDEDED),
+            muted = Color(0xFFA8A8A8),
+            track = Color(0xFF363636),
+            accentSoft = Color(0xFF363636),
+            accentStrong = Color(0xFFEDEDED),
+            ringWeek = Color(0xFFEDEDED),
+            ringMonth = Color(0xFF8A8A8A),
+            lateBg = Color(0xFF40302B),
+            lateFg = Color(0xFFF2B9A5),
+            okBg = Color(0xFF333333),
+            okFg = Color(0xFFDADADA),
+            doneBg = Color(0xFFEDEDED),
+            doneFg = Color(0xFF1C1C1C),
+            pairs =
+                listOf(
+                    RoutineColors(Color(0xFF333333), Color(0xFFE6E6E6)),
+                    RoutineColors(Color(0xFF333333), Color(0xFFC4C4C4)),
+                    RoutineColors(Color(0xFF333333), Color(0xFFA6A6A6)),
+                    RoutineColors(Color(0xFF333333), Color(0xFFD6D6D6)),
+                    RoutineColors(Color(0xFF333333), Color(0xFFB5B5B5)),
+                    RoutineColors(Color(0xFF333333), Color(0xFF969696)),
+                    RoutineColors(Color(0xFF333333), Color(0xFFCDCDCD)),
+                ),
+            extras =
+                ExtraColors(
+                    line = Color(0xFF393939),
+                    accentOn = Color(0xFF1A1A1A),
+                    deco1 = Color(0xFF1A1A1A),
+                    deco2 = Color(0xFF1A1A1A),
+                    shadow =
+                        ShadowToken(
+                            offset = DpOffset(0.dp, 1.dp),
+                            blurRadius = 3.dp,
+                            color = Color(0xFF000000).copy(alpha = 0.24f),
+                        ),
+                    shadowUp =
+                        ShadowToken(
+                            offset = DpOffset(0.dp, (-1).dp),
+                            blurRadius = 0.dp,
+                            color = Color(0xFF363636),
+                        ),
+                    check = Color(0xFF686868),
+                    onTone = Color(0xFF1A1A1A),
+                    chev = Color(0xFF949494),
+                    histCurrent = Color(0xFF555555),
+                    paused = Color(0xFF303030),
+                ),
+        ).run { copy(secondaryOnTrack = ink, addForeground = bg) }
 }

@@ -21,7 +21,9 @@ MVPの画面モックと配色トークン。画面とファイルの対応は `
 
 ## 配色トークン（tokens.json）
 
-テーマは peach（既定）/ mint / lavender / night（ダークモード時）/ simple。
+テーマは peach（既定）/ mint / lavender / night（よる）/ simple。きせかえの見本は上が昼、下が夜。
+
+ダークモード連動がオンで端末がダークモードのときは、選んだテーマに対応する peachNight / mintNight / lavenderNight / simpleNight を使う。それ以外は昼の配色を使う。night は常に同じ配色。昼夜で `pairs` の色の順序を揃え、同じ `color_slot` の色合いを保つ。
 
 | トークン | 用途 |
 | --- | --- |
@@ -31,7 +33,7 @@ MVPの画面モックと配色トークン。画面とファイルの対応は `
 | `lateBg/lateFg` `okBg/okFg` `doneBg/doneFg` | 「すこし遅れ」「いい調子」「できた」 |
 | `pairs` | ルーティーンの色。[淡色, 濃色] × 7、添字が `color_slot` |
 
-simple だけ `line` `shadow` などの追加トークンを持つ。
+simple と simpleNight だけ `line` `shadow` などの追加トークンを持つ。
 
 文字のコントラストを 4.5:1 以上に保つため、次の箇所はモックから配色を調整する。
 
