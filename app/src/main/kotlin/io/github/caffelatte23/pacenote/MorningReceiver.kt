@@ -21,13 +21,22 @@ import java.time.ZoneId
 
 private const val MORNING = "io.github.caffelatte23.pacenote.MORNING"
 private const val SCHEDULED = "scheduled"
+private const val TRIGGER = "triggerAtMillis"
 
 class MorningReceiver : BroadcastReceiver() {
     override fun onReceive(
         context: Context,
         intent: Intent,
     ) {
-        if (intent.action !in setOf(MORNING, Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED)) return
+        when (intent.action) {
+            MORNING,
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_MY_PACKAGE_REPLACED,
+            Intent.ACTION_TIMEZONE_CHANGED,
+            -> Unit
+
+            else -> return
+        }
         val app = context.applicationContext as PacenoteApplication
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
@@ -56,10 +65,15 @@ internal suspend fun PacenoteApplication.scheduleReminders(
     val intent = Intent(this, MorningReceiver::class.java).setAction(MORNING)
     val flags = PendingIntent.FLAG_IMMUTABLE
     val pending = PendingIntent.getBroadcast(this, 0, intent, flags or PendingIntent.FLAG_NO_CREATE)
-    if (keepPending && pending != null) return@withLock
+    val zone = ZoneId.systemDefault()
 
     val prefs = getSharedPreferences("reminders", Context.MODE_PRIVATE)
     val scheduled = prefs.getString(SCHEDULED, null)?.let(LocalDateTime::parse)
+    val current =
+        scheduled?.takeIf {
+            it.atZone(zone).toInstant().toEpochMilli() == prefs.getLong(TRIGGER, Long.MIN_VALUE)
+        }
+    if (keepPending && pending != null && current != null) return@withLock
     val repository = container.repository
     val settings = repository.settings.values.first()
     val today = now.toLocalDate()
@@ -75,19 +89,22 @@ internal suspend fun PacenoteApplication.scheduleReminders(
             alarms.cancel(it)
             it.cancel()
         }
-        prefs.edit { remove(SCHEDULED) }
+        prefs.edit {
+            remove(SCHEDULED)
+            remove(TRIGGER)
+        }
         return@withLock
     }
     val schedule = ReminderSchedule(settings.morning, data.routines, data.targets, data.pauses)
     val next = schedule.next(now, pending = scheduled.takeUnless { action == MORNING })
-    if (action == null && pending != null && next == scheduled) return@withLock
+    if (action == null && pending != null && next == current) return@withLock
     val alarm = pending ?: PendingIntent.getBroadcast(this, 0, intent, flags)
-    alarms.setAndAllowWhileIdle(
-        AlarmManager.RTC_WAKEUP,
-        next.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(),
-        alarm,
-    )
-    prefs.edit { putString(SCHEDULED, next.toString()) }
+    val trigger = next.atZone(zone).toInstant().toEpochMilli()
+    alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, trigger, alarm)
+    prefs.edit {
+        putString(SCHEDULED, next.toString())
+        putLong(TRIGGER, trigger)
+    }
     for (slot in slots) {
         val due = schedule.due(slot, now, data.logs, settings.weekStart)
         history.deliver(this, slot.toLocalDate(), due, data, settings)

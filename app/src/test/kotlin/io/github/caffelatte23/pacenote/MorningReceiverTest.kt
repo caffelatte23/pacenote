@@ -27,6 +27,7 @@ import java.time.Instant
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
+import java.util.TimeZone
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = PacenoteApplication::class)
@@ -90,6 +91,86 @@ class MorningReceiverTest {
         RoutineInput(name, 0, emptySet(), reminder, order, Period.WEEK, 7),
         WeekStart.MONDAY,
     )
+
+    @Test
+    fun reschedulesMorningAcrossZonesAndDates() =
+        runBlocking {
+            val original = TimeZone.getDefault()
+            val change = Intent(Intent.ACTION_TIMEZONE_CHANGED)
+            val instant = Instant.parse("2026-12-26T21:00:00Z")
+            try {
+                val cases =
+                    listOf(
+                        "Asia/Tokyo" to "2026-12-26T23:00:00Z",
+                        "Australia/Brisbane" to "2026-12-26T22:00:00Z",
+                        "Asia/Shanghai" to "2026-12-27T00:00:00Z",
+                        "Pacific/Honolulu" to "2026-12-27T18:00:00Z",
+                        "Pacific/Auckland" to "2026-12-26T19:00:00Z",
+                    )
+                for ((zone, expected) in cases) {
+                    TimeZone.setDefault(TimeZone.getTimeZone(zone))
+                    app.receiveMorning(change, LocalDateTime.ofInstant(instant, ZoneId.systemDefault()))
+                    assertEquals(Instant.parse(expected).toEpochMilli(), alarms.scheduledAlarms.single().triggerAtMs)
+                }
+                repository.settings.save("notifications_enabled", "false")
+                app.receiveMorning(change)
+                assertTrue(alarms.scheduledAlarms.isEmpty())
+            } finally {
+                TimeZone.setDefault(original)
+            }
+        }
+
+    @Test
+    fun eastwardChangeDeliversOverdueMorning() =
+        runBlocking {
+            val original = TimeZone.getDefault()
+            try {
+                TimeZone.setDefault(TimeZone.getTimeZone("Asia/Tokyo"))
+                shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+                val gym = add("ジム", Reminder.Late(morning))
+                assertScheduled("08:00")
+                val date = nextMorning(LocalDateTime.now(), morning).toLocalDate()
+                app.receiveMorning(Intent(Intent.ACTION_BOOT_COMPLETED), date.atTime(6, 0))
+                val change = date.atTime(7, 30).atZone(ZoneId.systemDefault()).toInstant()
+                TimeZone.setDefault(TimeZone.getTimeZone("Australia/Brisbane"))
+                val now = LocalDateTime.ofInstant(change, ZoneId.systemDefault())
+                app.receiveMorning(Intent(Intent.ACTION_TIMEZONE_CHANGED), now)
+                assertTrue(alarms.scheduledAlarms.single().triggerAtMs <= change.toEpochMilli())
+                assertTrue(messages().isEmpty())
+                app.receiveMorning(alarm, now)
+                assertEquals(mapOf("ジムが、すこしゆっくりめです" to "pacenote://app/detail/${gym.value}"), messages())
+            } finally {
+                TimeZone.setDefault(original)
+            }
+        }
+
+    @Test
+    fun startupAndWritesReplaceTimedAlarmAtSameLocalTime() =
+        runBlocking {
+            val original = TimeZone.getDefault()
+            try {
+                add("walk", Reminder.Time(LocalTime.parse("07:30")))
+                withTimeout(5000L) {
+                    while (alarms.scheduledAlarms.isEmpty()) delay(10L)
+                }
+                val now = LocalDateTime.now().plusDays(2).withHour(6)
+                TimeZone.setDefault(TimeZone.getTimeZone("Asia/Tokyo"))
+                app.receiveMorning(alarm, now)
+                for (zone in listOf("Australia/Brisbane", "Asia/Shanghai")) {
+                    TimeZone.setDefault(TimeZone.getTimeZone(zone))
+                    app.scheduleReminders(keepPending = zone == "Australia/Brisbane", now = now)
+                    val expected =
+                        now
+                            .toLocalDate()
+                            .atTime(7, 30)
+                            .atZone(ZoneId.of(zone))
+                            .toInstant()
+                    assertEquals(expected.toEpochMilli(), alarms.scheduledAlarms.single().triggerAtMs)
+                }
+            } finally {
+                TimeZone.setDefault(original)
+            }
+        }
 
     private suspend fun deliverAt(time: LocalDateTime) {
         app.receiveMorning(Intent(Intent.ACTION_BOOT_COMPLETED), time.minusHours(1))
