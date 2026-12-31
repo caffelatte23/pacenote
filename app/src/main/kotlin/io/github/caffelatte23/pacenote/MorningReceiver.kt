@@ -96,7 +96,7 @@ internal suspend fun PacenoteApplication.scheduleReminders(
         return@withLock
     }
     val schedule = ReminderSchedule(settings.morning, data.routines, data.targets, data.pauses)
-    val next = schedule.next(now, pending = current.takeUnless { action == MORNING })
+    val next = schedule.next(now, pending = scheduled.takeUnless { action == MORNING })
     if (action == null && pending != null && next == current) return@withLock
     val alarm = pending ?: PendingIntent.getBroadcast(this, 0, intent, flags)
     val trigger = next.atZone(zone).toInstant().toEpochMilli()
